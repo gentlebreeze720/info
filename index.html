@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>류빛가람.info</title>
-<meta name="description" content="다섯 거점을 찾아가는 1인칭 게임 홈">
+<title>점령전</title>
+<meta name="description" content="세 갈래 길을 밀고 올라가 다섯 거점을 점령하는 1인칭 게임 홈">
 <meta name="theme-color" content="#07090d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307090d'/%3E%3Cpath d='M16 4 28 16 16 28 4 16z' fill='%23ff6b42'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 body{margin:0;background:#07090d}
@@ -17,6 +17,8 @@ a{color:#a8f0f4}a:hover{color:#fff}
 .fps button:focus-visible,.fps canvas:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .fps canvas:focus-visible{outline-offset:-3px}
 @container fps (max-width:720px){
+.fps .skills{width:140px;flex-wrap:wrap;justify-content:flex-end;left:auto!important;right:16px!important;bottom:34px!important;transform:none!important}
+.fps .skills small,.fps .wide{display:none!important}
 .fps .head{padding:16px!important}
 .fps .lead,.fps .keys{display:none!important}
 .fps .dock{left:12px!important;right:12px!important;bottom:12px!important;width:auto!important}
@@ -24,14 +26,14 @@ a{color:#a8f0f4}a:hover{color:#fff}
 .fps .shoot{right:20px!important;bottom:36px!important}
 .fps .pts{left:132px!important;right:12px!important;top:14px!important;transform:none!important;justify-content:flex-end;gap:5px!important}
 .fps .pts .pt{width:34px!important;height:34px!important}
-.fps .mm{left:12px!important;top:14px!important;width:112px!important;height:112px!important}
 }
 @container fps (min-width:721px) and (max-height:520px){
 .fps .head{padding:14px 20px!important}
 .fps .lead{display:none!important}
 .fps .dock{width:270px!important;left:16px!important;bottom:16px!important;padding:12px 14px 14px!important}
-.fps .mm{left:12px!important;top:14px!important;width:112px!important;height:112px!important}
 .fps .pts{top:14px!important}
+.fps .win{width:460px!important;left:calc(50% - 230px)!important;bottom:10px!important}
+.fps .win button{min-height:44px!important}
 .fps .stick{left:24px!important;bottom:20px!important}
 .fps .shoot{right:24px!important;bottom:24px!important}
 }
@@ -40,7 +42,7 @@ a{color:#a8f0f4}a:hover{color:#fff}
 <body>
 <noscript style="color:#fff">이 홈은 자바스크립트를 켜야 볼 수 있어요.</noscript>
 <template id="view">
-<div class="fps" style="container: fps / size; position: relative; width: 100%; height: 100%; overflow: hidden; background: #07090d; color: #eef6f7; font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.5; user-select: none; -webkit-user-select: none">
+<div class="fps" style="container: fps / size; position: relative; width: 100%; height: 100%; overflow: hidden; background: #07090d; color: #eef6f7; font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: 16px; line-height: 1.5; user-select: none; -webkit-user-select: none">
 <div ref="{{ stageRef }}" style="position: absolute; inset: 0">
 <canvas ref="{{ canvasRef }}" tabindex="0" onPointerDown="{{ dragStart }}" onPointerMove="{{ dragMove }}" onPointerUp="{{ dragEnd }}" onPointerCancel="{{ dragEnd }}" onKeyDown="{{ keyDown }}" onKeyUp="{{ keyUp }}" onBlur="{{ keyClear }}" role="img" aria-label="빛나는 등고선으로 그린 전장. 1인칭 화면에서는 W A S D로 이동하고 방향키로 둘러보고 스페이스로 쏩니다." style="display: block; width: 100%; height: 100%; touch-action: none"></canvas>
 </div>
@@ -50,6 +52,8 @@ a{color:#a8f0f4}a:hover{color:#fff}
 <svg viewBox="0 0 48 48" aria-hidden="true" style="position: absolute; left: {{plan.x}}px; top: {{plan.y}}px; width: {{plan.s}}px; height: {{plan.s}}px; overflow: visible">
 <path d="{{ plan.water }}" fill="#0a2a35"></path>
 <path d="{{ plan.d }}" fill="#12394a" fill-rule="evenodd" stroke="#6fe3ec" stroke-width=".16" stroke-linejoin="round"></path>
+<path d="{{ plan.us }}" fill="none" stroke="#8ff2e6" stroke-width=".5" stroke-linejoin="round"></path>
+<path d="{{ plan.them }}" fill="none" stroke="#ff4a34" stroke-width=".5" stroke-linejoin="round"></path>
 <path d="{{ plan.zones }}" fill="#176a68" stroke="#8ff2e6" stroke-width=".1"></path>
 <path d="{{ plan.solid }}" fill="#07131a" stroke="#6fe3ec" stroke-width=".12"></path>
 <path d="{{ plan.route }}" fill="none" stroke="#ff8a5c" stroke-width=".42" stroke-linejoin="round" stroke-linecap="round"></path>
@@ -58,60 +62,85 @@ a{color:#a8f0f4}a:hover{color:#fff}
 </sc-if>
 <header class="head" style="position: absolute; left: 0; right: 0; top: 0; padding: 28px 32px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; pointer-events: none; background: linear-gradient(rgba(7,9,13,.92), rgba(7,9,13,.7) 55%, rgba(7,9,13,0))">
 <div>
-<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700">류빛가람.info</h1>
-<p class="lead" style="margin: 6px 0 0; color: #b5c8cd">거점을 고르고 출격하세요. 표적을 모두 부수고 원 안에 서면 점령돼요.</p>
+<h1 style="margin: 0; font-family: {{ff}}; font-size: 34px; line-height: 1.15; font-weight: {{fw}}">점령전</h1>
+<p class="lead" style="margin: 6px 0 0; color: #b5c8cd">{{ lead }}</p>
 </div>
 <div style="display: flex; align-items: center; gap: 10px; white-space: nowrap">
 <span style="color: #c6d7db">점령</span>
-<strong style="font-family: 'Chakra Petch', sans-serif; font-size: 24px; line-height: 1.2; color: #8ff2e6">{{ foundText }}</strong>
+<strong style="font-family: {{ff}}; font-weight: {{fw}}; font-size: 25px; line-height: 1.2; color: #8ff2e6">{{ foundText }}</strong>
 </div>
 </header>
 <sc-for list="{{ pins }}" as="p" hint-placeholder-count="5">
 <button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="position: absolute; left: {{p.x}}px; top: {{p.y}}px; transform: translate(-50%, {{p.ty}}); min-height: 44px; min-width: 60px; padding: 0; border: 0; background: none; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: flex-end">
-<span style="display: block; padding: 6px 11px; font-size: 14px; line-height: 1.3; font-weight: 700; white-space: nowrap; border: 1px solid {{p.line}}; background: {{p.bg}}; color: {{p.ink}}">{{ p.name }}</span>
+<span style="display: block; padding: 6px 11px; font-family: {{ff}}; font-size: 15px; line-height: 1.3; font-weight: {{fw}}; white-space: nowrap; border: 1px solid {{p.line}}; background: {{p.bg}}; color: {{p.ink}}">{{ p.name }}</span>
 <span aria-hidden="true" style="display: block; width: 1px; height: {{p.stem}}; background: {{p.line}}"></span>
 </button>
 </sc-for>
 <section class="dock" style="position: absolute; left: 32px; bottom: 32px; width: 372px; box-sizing: border-box; padding: 16px 20px 20px; background: rgba(9,14,19,.93); border: 1px solid #3f6d77">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
-<h2 style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 700">{{ goal.name }}</h2>
+<h2 style="margin: 0; font-family: {{ff}}; font-size: 24px; line-height: 1.3; font-weight: {{fw}}">{{ goal.name }}</h2>
 <div style="display: flex; border: 1px solid #3f6d77">
 <button type="button" onClick="{{ setSolid }}" aria-pressed="{{ solidOn }}" style="min-height: 44px; min-width: 54px; border: 0; background: {{solidBg}}; color: {{solidInk}}">입체</button>
 <button type="button" onClick="{{ setFlat }}" aria-pressed="{{ flat }}" style="min-height: 44px; min-width: 54px; border: 0; background: {{flatBg}}; color: {{flatInk}}">평면</button>
 </div>
 </div>
 <p style="margin: 2px 0 14px; color: #c6d7db">{{ goal.desc }}, {{ distText }}</p>
-<button type="button" onClick="{{ deploy }}" style="display: block; width: 100%; min-height: 50px; border: 0; background: #ff6b42; color: #160703; font-size: 17px; font-weight: 700">출격</button>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{ deploy }}" style="flex: 1; min-height: 52px; border: 0; background: #ff6b42; color: #160703; font-family: {{ff}}; font-size: 20px; font-weight: {{fw}}">출격</button>
+<button type="button" onClick="{{ restart }}" style="min-height: 52px; padding: 0 16px; border: 1px solid #6f99a3; background: transparent; color: #eef6f7; white-space: nowrap">{{ restartText }}</button>
+</div>
 </section>
 </sc-if>
 
 <sc-if value="{{ isRun }}" hint-placeholder-val="{{ false }}">
-<button class="mm" type="button" onClick="{{ toMap }}" aria-label="전체 지도 열기" style="position: absolute; left: 24px; top: 24px; width: 176px; height: 176px; padding: 0; border: 0; background: transparent"></button>
+<button class="mm" type="button" onClick="{{ toMap }}" aria-label="전체 지도 열기" style="position: absolute; left: {{mm.x}}px; top: {{mm.y}}px; width: {{mm.s}}px; height: {{mm.s}}px; padding: 0; border: 0; background: transparent"></button>
 <div class="pts" role="img" aria-label="{{ foundLabel }}" style="position: absolute; left: 50%; top: 24px; transform: translateX(-50%); display: flex; gap: 8px">
 <sc-for list="{{ pts }}" as="t" hint-placeholder-count="5">
-<span class="pt" aria-hidden="true" style="width: 42px; height: 42px; box-sizing: border-box; display: grid; place-items: center; border: 2px solid {{t.line}}; background: {{t.bg}}; color: {{t.ink}}; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 18px; line-height: 1">{{ t.n }}</span>
+<span class="pt" aria-hidden="true" style="width: 42px; height: 42px; box-sizing: border-box; display: grid; place-items: center; border: 2px solid {{t.line}}; background: {{t.bg}}; color: {{t.ink}}; font-family: {{ff}}; font-weight: {{fw}}; font-size: 19px; line-height: 1">{{ t.n }}</span>
 </sc-for>
 </div>
 <sc-if value="{{ touch }}" hint-placeholder-val="{{ true }}">
 <button class="stick" type="button" ref="{{ stickRef }}" onPointerDown="{{ stickDown }}" onPointerMove="{{ stickMove }}" onPointerUp="{{ stickUp }}" onPointerCancel="{{ stickUp }}" aria-label="이동 스틱" style="position: absolute; left: 40px; bottom: 40px; width: 136px; height: 136px; padding: 0; border-radius: 50%; border: 2px solid rgba(143,242,230,.7); background: rgba(8,20,26,.55); touch-action: none">
 <span ref="{{ knobRef }}" aria-hidden="true" style="position: absolute; left: 38px; top: 38px; width: 56px; height: 56px; border-radius: 50%; background: #d9fbf7; pointer-events: none"></span>
 </button>
+<sc-if value="{{ fp }}" hint-placeholder-val="{{ true }}">
 <div class="shoot" style="position: absolute; right: 40px; bottom: 44px; display: flex; align-items: flex-end; gap: 12px">
 <button type="button" onClick="{{ reload }}" style="width: 64px; height: 64px; padding: 0; border-radius: 50%; border: 2px solid rgba(143,242,230,.7); background: rgba(8,20,26,.8); color: #eef6f7; font-size: 14px; line-height: 1.2">재장전</button>
 <button type="button" onPointerDown="{{ fireDown }}" onPointerMove="{{ fireMove }}" onPointerUp="{{ fireUp }}" onPointerCancel="{{ fireUp }}" aria-label="발사" style="width: 104px; height: 104px; padding: 0; border-radius: 50%; border: 3px solid #ffd0c0; background: rgba(255,107,66,.92); color: #160703; font-size: 19px; font-weight: 700; touch-action: none">발사</button>
 </div>
 </sc-if>
+</sc-if>
+<sc-if value="{{ skills }}" hint-placeholder-val="{{ false }}">
+<div class="skills" style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 10px">
+<button type="button" onClick="{{ doRecall }}" style="width: 62px; height: 62px; padding: 0; border: 2px solid #6fb9c4; background: rgba(8,20,26,.9); color: #eef6f7; font-size: 14px; line-height: 1.25">귀환<small style="display: block; font-size: 13px; color: #a9d3d9">B</small></button>
+<button type="button" onClick="{{ doDash }}" style="width: 62px; height: 62px; padding: 0; border: 2px solid #6fb9c4; background: rgba(8,20,26,.9); color: #eef6f7; font-size: 14px; line-height: 1.25">질주<small style="display: block; font-size: 13px; color: #a9d3d9">E</small></button>
+<button type="button" onPointerDown="{{ fireDown }}" onPointerUp="{{ fireUp }}" onPointerCancel="{{ fireUp }}" style="width: 88px; height: 88px; padding: 0; border: 3px solid #ffd0c0; background: rgba(255,107,66,.94); color: #160703; font-family: {{ff}}; font-size: 20px; line-height: 1.25; font-weight: {{fw}}; touch-action: none">공격<small style="display: block; font-size: 13px">Q</small></button>
+</div>
+</sc-if>
 <sc-if value="{{ keysOn }}" hint-placeholder-val="{{ false }}">
-<p class="keys" style="position: absolute; left: 24px; bottom: 24px; margin: 0; padding: 7px 12px; background: rgba(8,14,18,.84); color: #dbe8ea; font-size: 14px">화면 클릭으로 조준 시작. 이동 W A S D, 발사 클릭 또는 스페이스, 재장전 R, 지도 M</p>
+<p class="keys" style="position: absolute; left: 24px; bottom: 24px; margin: 0; padding: 7px 12px; background: rgba(8,14,18,.84); color: #dbe8ea; font-size: 14px">{{ keysText }}</p>
 </sc-if>
 <sc-if value="{{ banner }}" hint-placeholder-val="{{ false }}">
-<section class="dock" style="position: absolute; left: calc(50% - 220px); bottom: 44px; width: 440px; box-sizing: border-box; padding: 20px 24px 24px; background: rgba(9,14,19,.95); border: 1px solid #8ff2e6; text-align: center">
-<h2 style="margin: 0; font-size: 28px; line-height: 1.3; font-weight: 700">{{ goal.name }} 점령</h2>
-<p style="margin: 4px 0 18px; color: #c6d7db">{{ bannerText }}</p>
-<div style="display: flex; gap: 8px">
-<sc-if value="{{ linked }}" hint-placeholder-val="{{ false }}"><a href="{{ goal.link }}" style="flex: 1; min-height: 50px; display: grid; place-items: center; background: #ff6b42; color: #160703; font-weight: 700; text-decoration: none">들어가기</a></sc-if>
-<sc-if value="{{ unlinked }}" hint-placeholder-val="{{ true }}"><button type="button" disabled="{{ true }}" style="flex: 1; min-height: 50px; border: 1px solid #4b5c62; background: #1a242a; color: #b5c5c9; font-weight: 700">페이지 준비 중</button></sc-if>
-<button type="button" onClick="{{ nextGoal }}" style="flex: 1; min-height: 50px; border: 1px solid #8ff2e6; background: transparent; color: #eef6f7">{{ nextText }}</button>
+<section class="dock win" style="position: absolute; left: calc(50% - 270px); bottom: 36px; width: 540px; box-sizing: border-box; padding: 18px 20px 20px; background: rgba(9,14,19,.96); border: 1px solid #8ff2e6">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-family: {{ff}}; font-size: 28px; line-height: 1.25; font-weight: {{fw}}; color: #8ff2e6">{{ bannerTitle }}</h2>
+<sc-if value="{{ linked }}" hint-placeholder-val="{{ false }}"><a href="{{ goal.link }}" style="min-height: 44px; padding: 0 16px; display: grid; place-items: center; background: #ff6b42; color: #160703; font-weight: 700; text-decoration: none">들어가기</a></sc-if>
+<sc-if value="{{ unlinked }}" hint-placeholder-val="{{ true }}"><button type="button" disabled="{{ true }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #4b5c62; background: #1a242a; color: #b5c5c9; white-space: nowrap">페이지 준비 중</button></sc-if>
+</div>
+<p style="margin: 8px 0 10px; color: #d5e4e7">{{ bannerText }}</p>
+<sc-if value="{{ choosing }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ opts }}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{ o.go }}" style="grid-column: {{o.col}}; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 10px; border: 1px solid #55808a; background: #101b21; color: #eef6f7; text-align: left">
+<span style="flex: none; width: 34px; height: 34px; display: grid; place-items: center; background: #ff6b42; color: #160703; font-family: {{ff}}; font-size: 19px; line-height: 1; font-weight: {{fw}}">{{ o.n }}</span>
+<span style="min-width: 0; font-size: 15px; line-height: 1.3">{{ o.place }}<span style="display: block; font-size: 14px; color: #a9c6cc">{{ o.dist }}</span></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<div style="display: flex; gap: 8px; margin-top: 10px">
+<button type="button" onClick="{{ toMap }}" style="flex: 1; min-height: 46px; border: 1px solid #6f99a3; background: transparent; color: #eef6f7">전체 지도</button>
+<button type="button" onClick="{{ restart }}" style="flex: 1; min-height: 46px; border: 1px solid {{again.line}}; background: {{again.bg}}; color: {{again.ink}}; font-weight: {{again.w}}">{{ restartText }}</button>
 </div>
 </section>
 </sc-if>
@@ -146,15 +175,16 @@ function bind(node) {
   return ups.length ? v => ups.forEach(u => u(v)) : null;
 }
 
+const FONTS = [["'Black Han Sans'", 400], ["'Do Hyeon'", 400], ["'Gugi'", 400], ["'Orbit'", 400], ["'Hahmlet'", 800], ["'Gasoek One'", 400], ["'Pretendard Variable'", 700]], QY = -Math.PI / 2;
 const MAG = 30, HP = 2, N = 48, U = 4, W = N * U, CY = '104,226,236', OR = '255,146,104', RD = '255,58,40';
 // 각 거점에 link: '주소' 를 추가하면 점령 후 '들어가기' 버튼이 생겨요.
 // x,y = 점령 지점(칸), sx,sy,top = 건축물 위치와 높이
 const P = [
-  { name: '거점 1', desc: '산 위의 계단 사원', x: 9.5, y: 12.3, sx: 9.5, sy: 8, top: 44 },
-  { name: '거점 2', desc: '협곡을 건너는 수로교', x: 39, y: 11.5, sx: 39, sy: 6, top: 34 },
-  { name: '거점 3', desc: '중앙 언덕의 천문대', x: 24, y: 27.2, sx: 24, sy: 22.5, top: 30 },
-  { name: '거점 4', desc: '항구 끝의 등대', x: 9, y: 35.5, sx: 5.5, sy: 33.5, top: 42 },
-  { name: '거점 5', desc: '멈춘 발전소', x: 39.5, y: 37.6, sx: 39.5, sy: 33.3, top: 34 }
+  { name: '거점 1', desc: '산 위의 계단 사원', spot: '계단 사원', x: 9.5, y: 12.3, sx: 9.5, sy: 8, top: 44 },
+  { name: '거점 2', desc: '협곡을 건너는 수로교', spot: '협곡 수로교', x: 39, y: 11.5, sx: 39, sy: 6, top: 34 },
+  { name: '거점 3', desc: '중앙 언덕의 천문대', spot: '중앙 천문대', x: 24, y: 27.2, sx: 24, sy: 22.5, top: 30 },
+  { name: '거점 4', desc: '항구 끝의 등대', spot: '항구 등대', x: 9, y: 35.5, sx: 5.5, sy: 33.5, top: 42 },
+  { name: '거점 5', desc: '멈춘 발전소', spot: '멈춘 발전소', x: 39.5, y: 37.6, sx: 39.5, sy: 33.3, top: 34 }
 ];
 const ROOMS = [[5, 6, 14, 15, 7], [34, 7, 44, 15, 4], [4, 31, 13, 39, 0], [35, 31, 45, 40, 2], [19, 41, 29, 46, 2], [15, 34, 19, 38, 1.5], [29, 33, 32, 37, 2.5]];
 const LANES = [
@@ -167,18 +197,18 @@ const LANES = [
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.build();
+    this.aos = (p && p.aos) || 'none'; this.q = this.aos === 'quarter'; this.ft = FONTS[p && p.font !== undefined && p.font !== '' ? +p.font : 6]; this.build();
     const st = (p && p.start) || 'map', g = Math.max(0, Math.min(4, (+(p && p.point) || 1) - 1)), run = st === 'run' || st === 'capture';
-    this.pl = { x: 24 * U, y: 44 * U, yaw: -Math.PI / 2, pitch: 0 };
+    this.pl = { x: 24 * U, y: 43 * U, yaw: -Math.PI / 2, pitch: 0 };
     this.field(g);
     if (run) {
       const r = this.route(); let k = r.length - 1, d = 0; const far = st === 'capture' ? 4 : 34;
       while (k > 1 && d < far) { d += Math.hypot(r[k][0] - r[k - 1][0], r[k][1] - r[k - 1][1]); k--; }
       this.pl.x = r[k][0]; this.pl.y = r[k][1]; this.pl.yaw = this.face(g, st === 'capture'); this.pl.pitch = st === 'capture' ? .2 : .08;
     }
-    this.state = { view: run ? 'run' : 'map', flat: st === 'plan', goal: g, found: st === 'capture' ? [g] : [], banner: st === 'capture', touch: false, w: 1280, h: 800, rot: null };
+    this.state = { view: run ? 'run' : 'map', flat: st === 'plan', goal: g, found: [...((p && p.won) || '').split(',').filter(Boolean).map(v => v - 1), ...(st === 'capture' ? [g] : [])], ask: false, banner: st === 'capture', touch: false, w: 1280, h: 800, rot: null };
     this.keys = {}; this.joy = [0, 0]; this.prog = 0; this.walk = 0; this.time = 0; this.ammo = MAG; this.rel = 0; this.cool = 0; this.kick = 0; this.mark = 0; this.fx = [];
-    if (st === 'capture') this.drones.forEach(q => { if (q.pt === g) q.hp = 0; });
+    this.drones.forEach(q => { if (this.state.found.includes(q.pt)) q.hp = 0; }); this.dash = 0; this.dcd = 0; this.rcl = 0; this.hd = -Math.PI / 2; this.tp = null; this.trail = []; this.down = {};
     this.stageRef = e => { this.stage = e; }; this.canvasRef = e => { this.cv = e; };
     this.stickRef = e => { this.stick = e; }; this.knobRef = e => { this.knob = e; };
   }
@@ -191,8 +221,10 @@ class Component extends DCLogic {
     for (let t = 1; t < 130; t += .4) { const x = e[0] + d[0] * t, y = e[1] + d[1] * t, z = e[2] + d[2] * t, i = Math.floor(x / U), j = Math.floor(y / U); if (i < 0 || j < 0 || i >= N || j >= N) { if (z < 0) { end = t; break; } continue; }
       if (z <= this.H[j * N + i] || this.solids.some(b => Math.abs(x - b.x) < b.r + 3 && Math.abs(y - b.y) < b.r + 3 && b.parts.some(q => z >= q.a && z <= q.b && Math.hypot(x - q.x, y - q.y) < (q.r0 + (q.r1 - q.r0) * (z - q.a) / (q.b - q.a)) * (q.n < 5 ? .82 : 1)))) { end = t; break; } }
     let best = null; for (const q of this.drones) { if (q.hp < 1) continue; const p = this.dpos(q), v = p.map((a, n) => a - e[n]), t = v[0] * d[0] + v[1] * d[1] + v[2] * d[2]; if (t < 1 || t > end) continue; if (Math.hypot(v[0] - d[0] * t, v[1] - d[1] * t, v[2] - d[2] * t) < (this.state.touch ? 2.1 : 1.6) + t * (this.state.touch ? .012 : .004)) { end = t; best = q; } }
-    const h = e.map((a, n) => a + d[n] * end); this.fx.push({ k: 'shot', p: h, t: 0, life: .07 }, { k: 'spark', p: h, t: 0, life: .28, hot: !!best });
+    let man = null; for (const m of this.troops()) { if (!m[2]) continue; const v = [m[0] - e[0], m[1] - e[1], this.ground(m[0], m[1]) + 1.4 - e[2]], t = v[0] * d[0] + v[1] * d[1] + v[2] * d[2]; if (t < 1 || t > end) continue; if (Math.hypot(v[0] - d[0] * t, v[1] - d[1] * t, (v[2] - d[2] * t) * .6) < (this.state.touch ? 1.3 : .95) + t * .004) { end = t; man = m; best = null; } }
+    const h = e.map((a, n) => a + d[n] * end); this.fx.push({ k: 'shot', p: h, t: 0, life: .07 }, { k: 'spark', p: h, t: 0, life: .28, hot: !!(best || man) });
     if (best) { best.hp--; best.hit = .12; this.mark = .18; this.markK = best.hp < 1; if (best.hp < 1) this.fx.push({ k: 'boom', p: this.dpos(best), t: 0, life: .6 }); }
+    if (man) { this.down[man[3]] = this.time + 12; this.mark = .18; this.markK = true; this.fx.push({ k: 'boom', p: [man[0], man[1], this.ground(man[0], man[1]) + 1.4], t: 0, life: .45 }); }
     this.kick = 1; this.pl.pitch = Math.min(.75, this.pl.pitch + .004);
   }
   reload() { if (!this.rel && this.ammo < MAG) { this.rel = 1.3; this.go(); } }
@@ -204,11 +236,11 @@ class Component extends DCLogic {
     const tab = Array.from({ length: 4096 }, rnd), vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, t = (p, q) => tab[((p & 63) * 64 + (q & 63)) & 4095], u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return (t(i, j) * (1 - u) + t(i + 1, j) * u) * (1 - v) + (t(i, j + 1) * (1 - u) + t(i + 1, j + 1) * u) * v; };
     const H = this.H = new Float32Array(N * N), M = this.M = new Uint8Array(N * N), K = this.K = new Uint8Array(N * N), id = (x, y) => y * N + x; // K: 0 바위 1 바닥 2 물 3 협곡 4 주황 바위
     const put = (x, y, h) => { if (x < 1 || y < 1 || x >= N - 1 || y >= N - 1) return; M[id(x, y)] = 1; H[id(x, y)] = Math.round(h * 2) / 2; };
-    for (const L of LANES) for (let k = 1; k < L.length; k++) {
+    const aos = this.aos !== 'none'; for (const L of aos ? [...LANES, [[24, 19, 4], [24, 12, 5], [24, 5, 5.5]]] : LANES) for (let k = 1; k < L.length; k++) {
       const [a, b] = [L[k - 1], L[k]], dx = b[0] - a[0], dy = b[1] - a[1], q = dx * dx + dy * dy;
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const t = Math.max(0, Math.min(1, ((x + .5 - a[0]) * dx + (y + .5 - a[1]) * dy) / q)); if (Math.hypot(a[0] + dx * t - x - .5, a[1] + dy * t - y - .5) < 1.55) put(x, y, a[2] + (b[2] - a[2]) * t); }
     }
-    for (const [a, b, c, d, h] of ROOMS) for (let y = b; y < d; y++) for (let x = a; x < c; x++) put(x, y, h);
+    for (const [a, b, c, d, h] of aos ? [...ROOMS, [20, 3, 28, 8, 5.5]] : ROOMS) for (let y = b; y < d; y++) for (let x = a; x < c; x++) put(x, y, h);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (Math.hypot(x + .5 - 24, y + .5 - 23.5) < 6.2) put(x, y, 4);
     const D = new Int16Array(N * N).fill(-1), F = new Float32Array(N * N), q = [];
     for (let i = 0; i < N * N; i++) if (M[i]) { D[i] = 0; F[i] = H[i]; q.push(i); }
@@ -233,10 +265,12 @@ class Component extends DCLogic {
     { const z = 4; add(24, 22.5, 2.3, [[0, 0, z, z + 1.5, 11, 11, 16], [0, 0, z + 1.5, z + 10, 8.6, 8.6, 16], [0, 0, z + 10, z + 11.5, 9.6, 9.6, 16, 0, 1], [0, 0, z + 11.5, z + 15.5, 8.4, 7.2, 16], [0, 0, z + 15.5, z + 18.5, 7.2, 4.6, 16], [0, 0, z + 18.5, z + 20, 4.6, .6, 16], [0, 0, z + 20, z + 25, .5, .1, 4]], CY, { pt: 2 }); block(24, 22.5, 2.5); }
     add(5.5, 33.5, 1.2, [[0, 0, 0, 3, 6, 5.4, 8], [0, 0, 3, 25, 4, 2.5, 12], [0, 0, 25, 26.2, 4, 4, 12, 0, 1], [0, 0, 26.2, 31, 2.1, 2.1, 8, 0, 1], [0, 0, 31, 34.5, 3, .2, 12]], CY, { pt: 3 }); block(5.5, 33.5, 1.4);
     for (const x of [37, 42.2]) { add(x, 33.2, 1.8, [[0, 0, 2, 12, 8, 5.8, 14], [0, 0, 12, 20, 5.8, 4.9, 14], [0, 0, 20, 27, 4.9, 5.7, 14, 0, 1]], CY, { pt: 4 }); block(x, 33.2, 2); }
+    if (aos) for (const [x, y, z, c] of [[24, 45.2, 2, CY], [24, 4.2, 5.5, RD]]) { add(x, y, .9, [[0, 0, z, z + 1.4, 4.4, 3.8, 8], [0, 0, z + 2.2, z + 6, .4, 3.2, 6], [0, 0, z + 6, z + 12, 3.2, .2, 6]], c, { pt: 9, nex: 1 }); block(x, y, .8); }
     const crate = (x, y, w, h) => { const f = H[id(Math.floor(x), Math.floor(y))]; add(x, y, w / U * .8, [[0, 0, f, f + h, w * R2 / 2, w * R2 / 2, 4, q4]], CY); block(x, y, .55); };
     for (const c of [[6.5, 13.5, 3, 2], [12.5, 12.5, 3, 3], [36.5, 9.5, 3.4, 2], [42.5, 12.5, 3, 3], [41.5, 8.5, 3, 2], [20.5, 27.5, 3, 2], [28.5, 25.5, 3, 2], [11.5, 32.5, 3.4, 4], [11.5, 37.5, 3, 2], [7.5, 37.5, 3, 2.4], [36.5, 38.5, 3, 2.4], [43.5, 36.5, 3.4, 4], [17.5, 35.5, 3, 2], [30.5, 34.5, 3, 2.4], [26.5, 42.5, 3, 2], [21.5, 42.5, 3, 2]]) crate(...c);
     for (let k = 0; k < 700 && B.length < 118; k++) { const x = Math.floor(rnd() * N), y = Math.floor(rnd() * N), i = id(x, y); if ((K[i] !== 0 && K[i] !== 4) || D[i] < 2 || x > 30 && y > 26 && rnd() < .7) continue; const r = 1.5 + rnd(), h = 4.5 + rnd() * 4; add(x + .5, y + .5, .4, [[0, 0, H[i], H[i] + 1, .3, .3, 4], [0, 0, H[i] + 1, H[i] + h * .7, r, r * .45, 6], [0, 0, H[i] + h * .6, H[i] + h + 1, r * .75, 0, 6]], '86,206,170', { tree: 1 }); }
     this.D = D;
+    this.lanes = aos ? [[3, 0], [2], [4, 1]].map(st => { const n = [[24, 43], ...st.map(k => [P[k].x, P[k].y]), [24, 6.3]], pts = [], at = []; for (let k = 1; k < n.length; k++) { pts.push(...this.descend(n[k - 1][0] * U, n[k - 1][1] * U, this.flow(n[k][0], n[k][1]))); at.push(pts.length - 1); } const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); return { st, pts, cum, at: at.map(k => cum[k]), len: cum[cum.length - 1] }; }) : [];
     this.solids = B.filter(b => !b.tree);
     this.drones = []; P.forEach((p, k) => { let n = 0; for (let t = 0; t < 60 && n < 3; t++) { const a = t * 2.4 + k, d = 9 + (t % 4) * 2.2, X = p.x * U + Math.cos(a) * d, Y = p.y * U + Math.sin(a) * d; if (![[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].every(o => this.walkable(X + o[0], Y + o[1])) || this.drones.some(q => q.pt === k && Math.hypot(q.x0 - X, q.y0 - Y) < 8)) continue; this.drones.push({ pt: k, x0: X, y0: Y, z0: this.ground(X, Y) + 3.4 + n * .9, ph: n * 2.1 + k, hp: HP, hit: 0 }); n++; } });
     this.dust = Array.from({ length: 260 }, () => [rnd() * W, rnd() * W, 4 + rnd() * 36, rnd()]);
@@ -252,18 +286,24 @@ class Component extends DCLogic {
     this.plan = { d, water: wa, zones: P.map(p => circ(p.x, p.y, 1.75)).join(''), solid: solid.map(([x, y, r]) => r < 1 ? sq(x, y, .4) : r > 2.6 ? sq(x, y, 2.3) : circ(x, y, r * .85)).join('') + 'M32 5.7h14v1h-14Z' };
   }
   walkable(x, y) { const i = Math.floor(x / U), j = Math.floor(y / U); return i >= 0 && j >= 0 && i < N && j < N && this.M[j * N + i] === 1; }
-  field(g) {
-    const F = this.F = new Float32Array(N * N).fill(1e9), M = this.M, s = Math.floor(P[g].y) * N + Math.floor(P[g].x), q = [s]; F[s] = 0;
+  field(g) { this.F = this.flow(P[g].x, P[g].y); }
+  flow(gx, gy) {
+    const F = new Float32Array(N * N).fill(1e9), M = this.M, s = Math.floor(gy) * N + Math.floor(gx), q = [s]; F[s] = 0;
     for (let k = 0; k < q.length; k++) { const i = q[k], x = i % N, y = (i / N) | 0;
       for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const X = x + a, Y = y + b, n = Y * N + X; if ((!a && !b) || !M[n] || (a && b && (!M[y * N + X] || !M[Y * N + x]))) continue;
         let wall = 0; for (const t of [1, -1, N, -N]) if (!M[n + t]) wall = .7; const c = F[i] + Math.hypot(a, b) + wall; if (c < F[n] - 1e-4) { F[n] = c; q.push(n); } } }
+    return F;
   }
-  route() {
-    let i = Math.floor(this.pl.y / U) * N + Math.floor(this.pl.x / U); const o = [[this.pl.x, this.pl.y]], F = this.F, g = this.gi(), M = this.M;
+  route() { return this.descend(this.pl.x, this.pl.y, this.F); }
+  descend(sx, sy, F) {
+    let i = Math.floor(sy / U) * N + Math.floor(sx / U); const o = [[sx, sy]], M = this.M;
     for (let k = 0; k < 300 && F[i] > 0; k++) { let b = i; const x = i % N, y = (i / N) | 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const n = (y + v) * N + x + u; if (u && v && (!M[y * N + x + u] || !M[(y + v) * N + x])) continue; if (F[n] < F[b]) b = n; } if (b === i) break; i = b; o.push([(i % N + .5) * U, (((i / N) | 0) + .5) * U]); }
     return o.map((p, k) => k < 1 || k > o.length - 2 ? p : [(o[k - 1][0] + p[0] * 2 + o[k + 1][0]) / 4, (o[k - 1][1] + p[1] * 2 + o[k + 1][1]) / 4]);
   }
-  gi() { return this.state ? this.state.goal : 0; }
+  front(L) { let d = L.at[0] * .42; for (let k = 0; k < L.st.length && this.state.found.includes(L.st[k]); k++) d = k + 1 < L.at.length ? L.at[k] + (L.at[k + 1] - L.at[k]) * .45 : L.len; return d; }
+  along(L, d) { let k = 1; while (k < L.cum.length - 1 && L.cum[k] < d) k++; const t = Math.max(0, Math.min(1, (d - L.cum[k - 1]) / (L.cum[k] - L.cum[k - 1] || 1))), a = L.pts[k - 1], b = L.pts[k]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+  troops() { const o = []; for (const L of this.lanes) { const f = this.front(L), t = this.time * 5; for (const [side, len] of [[0, f], [1, L.len - f]]) { if (len < 6) continue; const gap = 34, n = Math.max(1, Math.floor(len / gap)); for (let k = 0; k < n; k++) for (let m = 0; m < 3; m++) { const d = (t + k * len / n + m * 3.4) % len; const id = L.st[0] + '-' + side + '-' + k + '-' + m; if (this.down && this.down[id] > this.time) continue; const p = this.along(L, side ? L.len - d : d); o.push([p[0], p[1], side, id]); } } } return o; }
+  mm() { const { w, h } = this.state, sm = w < 720 || h < 520; return this.q && !sm ? { x: w - 224, y: h - 224, s: 200 } : { x: sm ? 12 : 24, y: sm ? 14 : 24, s: sm ? 112 : 176 }; }
   len(r) { let d = 0; for (let k = 1; k < r.length; k++) d += Math.hypot(r[k][0] - r[k - 1][0], r[k][1] - r[k - 1][1]); return Math.round(d); }
   ground(x, y) {
     const a = x / U - .5, b = y / U - .5, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j; let s = 0, t = 0;
@@ -273,14 +313,15 @@ class Component extends DCLogic {
   cam() {
     const { w, h, view, rot } = this.state, nar = w < 720;
     const mk = (ex, ey, ez, yaw, p, f, cx, cy) => { const a = Math.cos(yaw), b = Math.sin(yaw), c = Math.cos(p), s = Math.sin(p); return { ex, ey, ez, f, cx, cy, yaw, p, t: (x, y, z) => { const X = x - ex, Y = y - ey, Z = z - ez, g = X * a + Y * b; return [Y * a - X * b, g * s + Z * c, g * c - Z * s]; } }; };
+    if (view === 'run' && this.q) { const D = nar ? 64 : 60, p = .92, z = this.ground(this.pl.x, this.pl.y); return mk(this.pl.x - D * Math.cos(p) * Math.cos(QY), this.pl.y - D * Math.cos(p) * Math.sin(QY), z + D * Math.sin(p), QY, p, nar ? w * 1.65 : w * .92, w / 2, h * (nar ? .43 : .5)); }
     if (view === 'run') return mk(this.pl.x, this.pl.y, this.ground(this.pl.x, this.pl.y) + 2.1 + Math.sin(this.walk * 2) * .07, this.pl.yaw, -this.pl.pitch, Math.max(w * .56, h * .52), w / 2, h / 2);
     const yaw = -Math.PI / 2 + (rot === null ? (nar ? .16 : .5) : rot), p = nar ? .92 : .74, R = 430, m = W / 2, c = mk(m - R * Math.cos(yaw) * Math.cos(p), m - R * Math.sin(yaw) * Math.cos(p), R * Math.sin(p), yaw, p, 1, 0, 0);
     let e = 0; for (const [x, y] of [[0, 0], [W, 0], [W, W], [0, W]]) { const q = c.t(x, y, 0); e = Math.max(e, Math.abs(q[0] / q[2])); }
-    c.f = Math.min(w * (nar ? .485 : .4) / e, h * 1.62); if (!nar && h < 520) c.f *= .9; c.cx = w * (nar ? .5 : h < 520 ? .67 : .54); c.cy = h * (nar ? .47 : .54); return c;
+    c.f = Math.min(w * (nar ? .485 : .4) / e, h * 1.62); if (!nar && h < 520) c.f *= .9; c.cx = w * (nar ? .5 : h < 520 ? .67 : .54); c.cy = h * (nar ? .405 : h < 520 ? .54 : .485); return c;
   }
   scr(c, x, y, z) { const q = c.t(x, y, z); return [c.cx + c.f * q[0] / q[2], c.cy - c.f * q[1] / q[2], q[2]]; }
-  componentDidMount() { this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this.stage); this.fit(); if (document.fonts) document.fonts.ready.then(() => this.draw()); }
-  componentWillUnmount() { this.unlock(); if (this.ro) this.ro.disconnect(); cancelAnimationFrame(this.raf); this.raf = 0; }
+  componentDidMount() { this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this.stage); this.fit(); if (document.fonts) document.fonts.load(this.ft[1] + ' 20px ' + this.ft[0], '거점 점령 중 남은 표적 기 재장전 귀환 북동남서 0123456789/m').then(() => { this.key = ''; this.draw(); }, () => {}); if (this.lanes.length && !window.matchMedia('(prefers-reduced-motion:reduce)').matches) this.tick = setInterval(() => { if (this.state.view === 'map' && !document.hidden) { this.time += .06; this.draw(); } }, 60); }
+  componentWillUnmount() { clearInterval(this.tick); this.unlock(); if (this.ro) this.ro.disconnect(); cancelAnimationFrame(this.raf); this.raf = 0; }
   componentDidUpdate() { if (!this.raf) this.draw(); }
   fit() {
     const w = this.stage.clientWidth, h = this.stage.clientHeight; if (!w || !h) return;
@@ -288,7 +329,7 @@ class Component extends DCLogic {
   }
   draw() {
     if (!this.cv || !this.r) return;
-    const g = this.cv.getContext('2d'), { w, h, view, goal, found, flat } = this.state, run = view === 'run', c = this.cam(), T = c.t, NR = .35, { H, K } = this;
+    const g = this.cv.getContext('2d'), { w, h, view, goal, found, flat } = this.state, run = view === 'run', c = this.cam(), T = c.t, NR = .35, { H, K } = this, qt = run && this.q;
     g.setTransform(this.r, 0, 0, this.r, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.lineJoin = 'round'; g.setLineDash([]);
     const sx = q => c.cx + c.f * q[0] / q[2], sy = q => c.cy - c.f * q[1] / q[2], cut = (a, b) => { const k = (NR - a[2]) / (b[2] - a[2]); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, NR]; };
     const segC = (a, b) => { if (a[2] < NR && b[2] < NR) return; if (a[2] < NR) a = cut(a, b); else if (b[2] < NR) b = cut(b, a); g.moveTo(sx(a), sy(a)); g.lineTo(sx(b), sy(b)); };
@@ -296,9 +337,11 @@ class Component extends DCLogic {
     const polyC = v => { g.beginPath(); let n = 0; for (let i = 0; i < v.length; i++) { const a = v[i], b = v[(i + 1) % v.length]; if (a[2] >= NR) { n++ ? g.lineTo(sx(a), sy(a)) : g.moveTo(sx(a), sy(a)); } if ((a[2] < NR) !== (b[2] < NR)) { const q = cut(a, b); n++ ? g.lineTo(sx(q), sy(q)) : g.moveTo(sx(q), sy(q)); } } g.closePath(); return n > 2; };
     const poly = v => polyC(v.map(p => T(p[0], p[1], p[2])));
     const ink = (col, a, lw) => { g.strokeStyle = 'rgba(' + col + ',' + a + ')'; g.lineWidth = lw; g.stroke(); };
+    const key = [w, h, this.state.rot, goal, found, flat, this.pl.x, this.pl.y].join(); if (!run && this.lanes.length && this.key === key) { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.base, 0, 0); g.setTransform(this.r, 0, 0, this.r, 0, 0); return this.overlay(g, c, seg, ink); }
+    this.key = '';
     // 배경
     if (run) {
-      const hz = Math.max(-h, Math.min(2 * h, c.cy + c.f * Math.tan(this.pl.pitch))), s = g.createLinearGradient(0, hz - h * .75, 0, hz); s.addColorStop(0, '#0b1017'); s.addColorStop(.6, '#25323c'); s.addColorStop(.92, '#5a5a5c'); s.addColorStop(1, '#8d6253'); g.fillStyle = s; g.fillRect(0, 0, w, h);
+      const hz = Math.max(-h, Math.min(2 * h, c.cy + c.f * Math.tan(-c.p))), s = g.createLinearGradient(0, hz - h * .75, 0, hz); s.addColorStop(0, '#0b1017'); s.addColorStop(.6, '#25323c'); s.addColorStop(.92, '#5a5a5c'); s.addColorStop(1, '#8d6253'); g.fillStyle = s; g.fillRect(0, 0, w, h);
       [['#2b363e', 0, CY, .45], ['#1a242b', 1, OR, .5]].forEach(([fill, k, col, a]) => { g.beginPath(); for (let d = -60; d <= 60; d += 2) { const yd = ((c.yaw * 90 / Math.PI + d / 2) % 180 + 180) % 180, i = Math.floor(yd), v = this.ridge[i][k] + (this.ridge[i + 1][k] - this.ridge[i][k]) * (yd - i), X = c.cx + c.f * Math.tan((d * Math.PI / 180) * .98), Y = hz - v * c.f; d === -60 ? g.moveTo(X, Y) : g.lineTo(X, Y); } ink(col, a, 1.2); g.lineTo(w * 4, hz + h); g.lineTo(-w * 4, hz + h); g.fillStyle = fill; g.fill(); });
       g.fillStyle = '#12191f'; g.fillRect(0, hz, w, Math.max(0, h * 2));
     } else {
@@ -306,11 +349,12 @@ class Component extends DCLogic {
       for (const [x, y, a, d, o, k] of this.tiles) { const v = flat ? k * .35 : k; if (!poly([[x, y, -16], [x + a, y, -16], [x + a, y + d, -16], [x, y + d, -16]])) continue; g.fillStyle = 'rgba(' + (o ? '214,82,44' : '128,196,206') + ',' + v + ')'; g.fill(); }
       g.beginPath(); for (let k = -6; k <= 10; k++) { seg(k * 48, -300, -16, k * 48, 500, -16); seg(-300, k * 48, -16, 500, k * 48, -16); } ink(RD, flat ? .14 : .3, 1);
     }
-    const items = [], lim = 118;
+    const items = [], lim = qt ? 150 : 118, see = (x, y, z, m) => { const q = T(x, y, z); return q[2] > 1 && Math.abs(q[0]) < q[2] * (w / 2 / c.f) + m && Math.abs(q[1] + (c.cy - h / 2) / c.f * q[2] * -1) < q[2] * (h / 2 / c.f) * 1.15 + m + 8; };
     if (!flat || run) {
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = (x + .5) * U - c.ex, Y = (y + .5) * U - c.ey; if (run) { const f = X * Math.cos(c.yaw) + Y * Math.sin(c.yaw); if (f < -5 || f > lim) continue; const l = Math.abs(Y * Math.cos(c.yaw) - X * Math.sin(c.yaw)); if (l > f * (w / 2 / c.f) * 1.25 + 9) continue; } items.push([Math.hypot(X, Y), y * N + x, null]); }
-      for (const b of this.B) { const X = b.x - c.ex, Y = b.y - c.ey, f = X * Math.cos(c.yaw) + Y * Math.sin(c.yaw); if (run && (f < -b.r || f > (b.pt >= 0 ? 260 : lim))) continue; items.push([Math.max(.1, Math.hypot(X, Y) - b.r * .95 - (b.arch ? 2 : 0)), -1, b]); }
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = (x + .5) * U - c.ex, Y = (y + .5) * U - c.ey; if (qt) { if (!see((x + .5) * U, (y + .5) * U, H[y * N + x], 4)) continue; } else if (run) { const f = X * Math.cos(c.yaw) + Y * Math.sin(c.yaw); if (f < -5 || f > lim) continue; const l = Math.abs(Y * Math.cos(c.yaw) - X * Math.sin(c.yaw)); if (l > f * (w / 2 / c.f) * 1.25 + 9) continue; } items.push([Math.hypot(X, Y), y * N + x, null]); }
+      for (const b of this.B) { const X = b.x - c.ex, Y = b.y - c.ey, f = X * Math.cos(c.yaw) + Y * Math.sin(c.yaw); if (qt && !see(b.x, b.y, 6, b.r + 34)) continue; if (run && !qt && (f < -b.r || f > (b.pt >= 0 ? 260 : lim))) continue; items.push([Math.max(.1, Math.hypot(X, Y) - b.r * .95 - (b.arch ? 2 : 0)), -1, b]); }
       if (run) for (const q of this.drones) { if (q.hp < 1) continue; const p = this.dpos(q), d = Math.hypot(p[0] - c.ex, p[1] - c.ey); if (d < lim) items.push([d - 1, -2, p, q]); }
+      if (run && this.lanes.length) for (const m of this.troops()) if (Math.hypot(m[0] - c.ex, m[1] - c.ey) < lim && Math.hypot(m[0] - c.ex, m[1] - c.ey) > 3 && see(m[0], m[1], 2, 2)) items.push([Math.hypot(m[0] - c.ex, m[1] - c.ey) - 1.5, -3, m]);
       items.sort((a, b) => b[0] - a[0]);
       if (!run) { // 판 테두리
         g.beginPath(); const e = 9, a = -e, b = W + e; seg(a, b, -16, b, b, -16); seg(b, a, -16, b, b, -16); ink(RD, 1, 2.4); g.beginPath(); seg(a, a, -16, a, b, -16); seg(a, a, -16, b, a, -16); ink('235,240,240', .6, 1.2);
@@ -318,7 +362,10 @@ class Component extends DCLogic {
       }
       const DIR = [[1, 0, 1, 0, 1, 1], [-1, 0, 0, 0, 0, 1], [0, 1, 0, 1, 1, 1], [0, -1, 0, 0, 1, 0]];
       for (const [dist, i, b, dr] of items) {
-        const fog = run ? Math.max(0, 1 - dist / (b && b.pt >= 0 ? 270 : lim)) : 1;
+        const fog = run && !qt ? Math.max(0, 1 - dist / (b && b.pt >= 0 ? 270 : lim)) : 1;
+        if (i === -3 && !qt) { const z = this.ground(b[0], b[1]), step = Math.abs(Math.sin(this.time * 7 + b[0])) * .12, pt = (z0, z1, r0, r1, hot) => ({ x: b[0], y: b[1], a: z + z0 + step, b: z + z1 + step, r0, r1, n: 6, t: .5, hot }), col = b[2] ? RD : '143,242,230';
+          this.struct({ c: col, troop: b[2] ? [96, 30, 24] : [26, 104, 104], parts: [pt(0, 1.05, .34, .46), pt(1.05, 2, .5, .78), pt(2, 2.16, .3, .3), pt(2.16, 2.8, .4, .36)] }, { g, c, run, seg, poly, ink: (_, k, l) => ink(col, k, l), fog: Math.max(.35, fog), goal, done: 0 }); continue; }
+        if (i === -3) { const z = this.ground(b[0], b[1]), a = T(b[0], b[1], z), e = T(b[0], b[1], z + 1.9), v = c.f / a[2], col = b[2] ? '#ff4a34' : '#8ff2e6'; g.lineCap = 'round'; g.beginPath(); g.moveTo(sx(a), sy(a)); g.lineTo(sx(e), sy(e)); g.strokeStyle = '#0a1013'; g.lineWidth = v * 1.35; g.stroke(); g.strokeStyle = b[2] ? '#7a2318' : '#1d6a68'; g.lineWidth = v * 1.05; g.stroke(); g.beginPath(); g.arc(sx(e), sy(e), v * .55, 0, 7); g.fillStyle = col; g.fill(); g.lineCap = 'butt'; continue; }
         if (dr) { const [x, y, z] = b, a = this.time * 2 + dr.ph, w = dr.hit > 0 ? '255,255,255' : RD, pt = (z0, z1, r0, r1, n, hot) => ({ x, y, a: z + z0, b: z + z1, r0, r1, n, t: a, hot }); const f = Math.max(.6, fog);
           g.beginPath(); for (let k = 0; k < 3; k++) { const u = a + k * 2.094; seg(x, y, z, x + 2.1 * Math.cos(u), y + 2.1 * Math.sin(u), z + .35); for (let m = 0; m < 8; m++) seg(x + 2.1 * Math.cos(u) + .65 * Math.cos(m * .785), y + 2.1 * Math.sin(u) + .65 * Math.sin(m * .785), z + .35, x + 2.1 * Math.cos(u) + .65 * Math.cos(m * .785 + .785), y + 2.1 * Math.sin(u) + .65 * Math.sin(m * .785 + .785), z + .35); } ink('255,150,130', f, 1.5);
           this.struct({ c: w, parts: [pt(-1.1, 0, .25, 1.25, 6, 1), pt(0, .7, 1.25, .5, 6, 1)] }, { g, c, run, seg, poly, ink: (_, k, l) => ink(w, k, l + .6), fog: f, goal, done: 0 });
@@ -341,41 +388,55 @@ class Component extends DCLogic {
         }
       }
     }
+    if (qt) { const { x, y } = this.pl, z = this.ground(x, y), a = this.hd, o = { g, c, run, seg, poly, ink: (_, k, l) => ink('230,255,252', k, l + .5), fog: 1, goal, done: 0 }, pt = (z0, z1, r0, r1, n, hot, ox = 0, oy = 0) => ({ x: x + ox, y: y + oy, a: z + z0, b: z + z1, r0, r1, n, t: a, hot });
+      g.beginPath(); for (let k = 0; k < 24; k++) { const u = k * .2618, v = u + .2618; seg(x + 2.3 * Math.cos(u), y + 2.3 * Math.sin(u), z + .1, x + 2.3 * Math.cos(v), y + 2.3 * Math.sin(v), z + .1); } ink('143,242,230', .95, 2.5);
+      for (const [p, q, t] of this.trail) { g.beginPath(); seg(p, q, z + 1, p - Math.cos(a) * 2.4, q - Math.sin(a) * 2.4, z + 1); ink('143,242,230', t, 5); }
+      this.struct({ c: CY, parts: [pt(0, 2, 1.55, .8, 8), pt(2, 3.4, .8, 1.35, 8), pt(3.4, 3.7, 1.35, .5, 8, 1), pt(3.7, 4.8, .62, .6, 8)], tint: 1 }, o);
+      g.beginPath(); seg(x - Math.sin(a) * .9, y + Math.cos(a) * .9, z + 2.3, x - Math.sin(a) * .9 + Math.cos(a) * 3.4, y + Math.cos(a) * .9 + Math.sin(a) * 3.4, z + 2.3); ink('10,16,19', 1, 7); ink('255,178,140', 1, 3.5);
+      if (this.tp && this.tp.length) { const e = this.tp[this.tp.length - 1]; g.beginPath(); for (let k = 0; k < 16; k++) { const u = k * .3927, v = u + .25; seg(e[0] + 1.1 * Math.cos(u), e[1] + 1.1 * Math.sin(u), z + .15, e[0] + 1.1 * Math.cos(v), e[1] + 1.1 * Math.sin(v), z + .15); } ink('143,242,230', 1, 2.5); } }
     const rt = this.route(); g.lineCap = 'round';
-    if (!run && !flat) { const ln = () => { g.beginPath(); for (let k = 1; k < rt.length; k++) seg(rt[k - 1][0], rt[k - 1][1], this.ground(...rt[k - 1]) + .5, rt[k][0], rt[k][1], this.ground(...rt[k]) + .5); }; ln(); ink('20,6,2', .75, 7); ln(); ink('255,138,92', 1, 3); }
+    if (!run && !flat && !this.lanes.length) { const ln = () => { g.beginPath(); for (let k = 1; k < rt.length; k++) seg(rt[k - 1][0], rt[k - 1][1], this.ground(...rt[k - 1]) + .5, rt[k][0], rt[k][1], this.ground(...rt[k]) + .5); }; ln(); ink('20,6,2', .75, 7); ln(); ink('255,138,92', 1, 3); }
     if (run) { let d = 0; g.beginPath(); for (let k = 1; k < rt.length; k++) { d += 4; if (d > 24) break; const z = this.ground(...rt[k - 1]) + .12, v = this.ground(...rt[k]) + .12, mx = (rt[k - 1][0] + rt[k][0]) / 2, my = (rt[k - 1][1] + rt[k][1]) / 2; if (k > 1) seg(rt[k - 1][0], rt[k - 1][1], z, mx, my, (z + v) / 2); } ink('255,138,92', .95, 4); }
     const ring = (p, r, z, col, a, lw) => { g.beginPath(); for (let k = 0; k < 40; k++) { const u = k / 40 * 6.2832, v = (k + 1) / 40 * 6.2832; seg(p.x * U + r * Math.cos(u), p.y * U + r * Math.sin(u), z, p.x * U + r * Math.cos(v), p.y * U + r * Math.sin(v), z); } ink(col, a, lw); };
-    if (!flat || run) P.forEach((p, k) => { const col = found.includes(k) ? '143,242,230' : k === goal ? '255,107,66' : '235,245,245', z = H[Math.floor(p.y) * N + Math.floor(p.x)]; if (run && Math.hypot(p.x * U - c.ex, p.y * U - c.ey) > 46) return; ring(p, 7, z + .15, col, .95, run ? 3 : 2); if (run) { ring(p, 7, z + 1.6, col, .4, 1.5); ring(p, 5.8, z + .15, col, .4, 1.5); } });
+    if (!flat || run) P.forEach((p, k) => { const col = found.includes(k) ? '143,242,230' : k === goal ? '255,107,66' : '235,245,245', z = H[Math.floor(p.y) * N + Math.floor(p.x)]; if (run && Math.hypot(p.x * U - c.ex, p.y * U - c.ey) > (qt ? 110 : 46)) return; ring(p, 7, z + .15, col, .95, run ? 3 : 2); if (run) { ring(p, 7, z + 1.6, col, .4, 1.5); ring(p, 5.8, z + .15, col, .4, 1.5); } });
     g.globalCompositeOperation = 'lighter';
     for (const p of this.dust) { const q = T(p[0], p[1], p[2]); if (q[2] < 4 || (run && q[2] > 90) || (flat && !run)) continue; const s = run ? Math.min(2.6, 34 / q[2] + .5) : 1.3; g.fillStyle = 'rgba(' + (p[3] < .3 ? OR : CY) + ',.6)'; g.fillRect(sx(q), sy(q), s, s); }
-    if (run) for (const f of this.fx) { const k = f.t / f.life, [x, y, z] = f.p; if (f.k === 'shot') continue; g.beginPath(); const n = f.k === 'boom' ? 22 : 7, R = f.k === 'boom' ? 5.5 : 1.3; for (let m = 0; m < n; m++) { const a = m * 2.4, v = Math.sin(m * 1.7), u = Math.cos(m * 1.7), r0 = R * k * .75, r1 = R * Math.min(1, k + .25); seg(x + Math.cos(a) * u * r0, y + Math.sin(a) * u * r0, z + v * r0, x + Math.cos(a) * u * r1, y + Math.sin(a) * u * r1, z + v * r1); } ink(f.k === 'boom' || f.hot ? '255,150,100' : '200,245,250', 1 - k, f.k === 'boom' ? 2.6 : 1.6); }
+    if (run) for (const f of this.fx) { const k = f.t / f.life, [x, y, z] = f.p; if (f.k === 'beam') { g.beginPath(); seg(...f.a, ...f.p); ink('255,190,140', 1 - k, 3.5); continue; } if (f.k === 'shot') continue; g.beginPath(); const n = f.k === 'boom' ? 22 : 7, R = f.k === 'boom' ? 5.5 : 1.3; for (let m = 0; m < n; m++) { const a = m * 2.4, v = Math.sin(m * 1.7), u = Math.cos(m * 1.7), r0 = R * k * .75, r1 = R * Math.min(1, k + .25); seg(x + Math.cos(a) * u * r0, y + Math.sin(a) * u * r0, z + v * r0, x + Math.cos(a) * u * r1, y + Math.sin(a) * u * r1, z + v * r1); } ink(f.k === 'boom' || f.hot ? '255,150,100' : '200,245,250', 1 - k, f.k === 'boom' ? 2.6 : 1.6); }
     const b = this.bl || (this.bl = document.createElement('canvas')), bw = Math.ceil(w / 7), bh = Math.ceil(h / 7); if (b.width !== bw || b.height !== bh) { b.width = bw; b.height = bh; }
     b.getContext('2d').drawImage(this.cv, 0, 0, bw, bh); g.globalAlpha = run ? .3 : .42; g.imageSmoothingQuality = 'high'; g.drawImage(b, 0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (!run && this.lanes.length) { const b = this.base || (this.base = document.createElement('canvas')); b.width = this.cv.width; b.height = this.cv.height; b.getContext('2d').drawImage(this.cv, 0, 0); this.key = key; return this.overlay(g, c, seg, ink); }
     if (!run) { if (!flat) { const m = this.scr(c, this.pl.x, this.pl.y, this.ground(this.pl.x, this.pl.y)); g.beginPath(); g.arc(m[0], m[1], 7, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#ff5a36'; g.lineWidth = 3.5; g.stroke(); } return; }
     this.hud(g, c, rt, polyC, ink);
   }
+  overlay(g, c, seg, ink) {
+    if (this.state.flat) return; const z = p => this.ground(p[0], p[1]) + .6, U2 = (x, y, h) => this.scr(c, x, y, h); g.lineCap = 'round';
+    for (const L of this.lanes) { const f = this.front(L); for (const [a, b, col] of [[0, f, '143,242,230'], [f, L.len, '255,74,52']]) { if (b - a < 1) continue; for (const [cc, al, lw] of [['5,9,12', .7, 8], [col, .95, 3.2]]) { g.beginPath(); let p = this.along(L, a); for (let d = a + 3; d < b + 3; d += 3) { const q = this.along(L, Math.min(d, b)); seg(p[0], p[1], z(p), q[0], q[1], z(q)); p = q; } ink(cc, al, lw); } }
+      if (f < L.len - 1) { const p = this.along(L, f), q = U2(p[0], p[1], z(p)), k = 5 + Math.sin(this.time * 7) * 1.5; g.beginPath(); for (let m = 0; m < 8; m++) { const a = m * .785; g.moveTo(q[0] + Math.cos(a) * 3, q[1] + Math.sin(a) * 3); g.lineTo(q[0] + Math.cos(a) * (k + 4), q[1] + Math.sin(a) * (k + 4)); } ink('255,240,200', 1, 2); } }
+    for (const [x, y, side] of this.troops()) { const q = U2(x, y, this.ground(x, y) + 1.4); g.beginPath(); g.arc(q[0], q[1], 3.4, 0, 7); g.fillStyle = '#05090c'; g.fill(); g.beginPath(); g.arc(q[0], q[1], 2.3, 0, 7); g.fillStyle = side ? '#ffb3a6' : '#e4fffb'; g.fill(); }
+    const m = U2(this.pl.x, this.pl.y, this.ground(this.pl.x, this.pl.y)); g.beginPath(); g.arc(m[0], m[1], 7, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#1fb5a6'; g.lineWidth = 3.5; g.stroke(); g.lineCap = 'butt';
+  }
   struct(b, o) {
     const { g, c, run, seg, poly, ink, fog, goal, done } = o, big = b.pt >= 0, lit = b.pt === goal && !done, A = fog * (b.tree ? .6 : 1);
-    if (b.arch) { const n = b.x + b.arch, mid = (b.x + n) / 2, hw = b.arch / 2; for (const [z, hh, t] of [[12, 5, 18], [25, 3, 28]]) { const pts = [[b.x, b.y, t], [n, b.y, t]]; for (let k = 0; k <= 8; k++) { const a = k / 8 * Math.PI; pts.push([mid + hw * Math.cos(a), b.y, z + hh * Math.sin(a) - (z > 20 ? .5 : 0)]); } if (poly(pts)) { g.fillStyle = 'rgba(26,38,46,.96)'; g.fill(); ink(lit ? OR : CY, .85 * A, 1.1); } } g.beginPath(); seg(b.x, b.y, 29.5, n, b.y, 29.5); ink(lit ? OR : CY, A, 1.6); }
+    if (b.arch) { const n = b.x + b.arch, mid = (b.x + n) / 2, hw = b.arch / 2 - 1.7; for (const [z, hh, t] of [[12, 5, 18], [25, 3, 28]]) { const pts = [[b.x + 1.7, b.y, t], [n - 1.7, b.y, t]]; for (let k = 0; k <= 8; k++) { const a = k / 8 * Math.PI; pts.push([mid + hw * Math.cos(a), b.y, z + hh * Math.sin(a) - (z > 20 ? .5 : 0)]); } if (poly(pts)) { g.fillStyle = 'rgba(26,38,46,.96)'; g.fill(); ink(lit ? OR : CY, .85 * A, 1.1); } } g.beginPath(); seg(b.x, b.y, 29.5, n, b.y, 29.5); ink(lit ? OR : CY, A, 1.6); }
     const ps = [...b.parts].sort((p, q) => (c.ez > q.a ? 1 : -1) * (p.a - q.a));
     for (const p of ps) {
-      const R = (r, z) => Array.from({ length: p.n }, (_, k) => [p.x + r * Math.cos(p.t + k / p.n * 6.28319), p.y + r * Math.sin(p.t + k / p.n * 6.28319), z]), lo = R(p.r0, p.a), hi = R(p.r1, p.b), col = p.hot || lit ? OR : b.c, rm = Math.max(p.r0, p.r1);
+      const R = (r, z) => Array.from({ length: p.n }, (_, k) => [p.x + r * Math.cos(p.t + k / p.n * 6.28319), p.y + r * Math.sin(p.t + k / p.n * 6.28319), z]), lo = R(p.r0, p.a), hi = R(p.r1, p.b), col = b.nex ? b.c : p.hot || lit ? OR : b.c, rm = Math.max(p.r0, p.r1);
       if (c.ez < p.a && p.u && big && poly(lo)) { g.fillStyle = 'rgb(16,22,28)'; g.fill(); ink(col, .5 * A, .9); }
       for (let k = 0; k < p.n; k++) {
         const a = lo[k], d = lo[(k + 1) % p.n], e = hi[(k + 1) % p.n], f = hi[k], nx = (a[0] + d[0]) / 2 - p.x, ny = (a[1] + d[1]) / 2 - p.y, sl = (p.r0 - p.r1) / (p.b - p.a) * Math.hypot(nx, ny);
         if (nx * (c.ex - (a[0] + d[0]) / 2) + ny * (c.ey - (a[1] + d[1]) / 2) + sl * (c.ez - p.a) <= 0) continue;
         if (!poly([a, d, e, f])) continue;
-        const s = .5 + .5 * (nx * .8 - ny * .3) / rm, v = b.tree ? [10 + s * 14, 34 + s * 30, 34 + s * 24] : p.hot ? [62 + s * 46, 30 + s * 24, 24 + s * 18] : [22 + s * 34, 34 + s * 42, 42 + s * 46]; g.fillStyle = 'rgb(' + v.map((q, n) => (q * fog + [58, 64, 68][n] * (1 - fog)) | 0) + ')'; g.fill();
+        const s = .5 + .5 * (nx * .8 - ny * .3) / rm, v = b.troop ? b.troop.map(q => q * (.65 + s * .8)) : b.tint && !p.hot ? [24 + s * 90, 120 + s * 110, 124 + s * 100] : b.tree ? [10 + s * 14, 34 + s * 30, 34 + s * 24] : p.hot ? [62 + s * 46, 30 + s * 24, 24 + s * 18] : [22 + s * 34, 34 + s * 42, 42 + s * 46]; g.fillStyle = 'rgb(' + v.map((q, n) => (q * fog + [58, 64, 68][n] * (1 - fog)) | 0) + ')'; g.fill();
         if (big) { const st = run ? 1.5 : 3; g.beginPath(); for (let z = p.a + st; z < p.b - .4; z += st) { const t = (z - p.a) / (p.b - p.a), m = (u, q, n) => u[n] + (q[n] - u[n]) * t; seg(m(a, f, 0), m(a, f, 1), z, m(d, e, 0), m(d, e, 1), z); } if (p.n < 6 && rm > 3) for (let t = .2; t < .95; t += .2) { const m = (u, q, n) => u[n] + (q[n] - u[n]) * t; seg(m(a, d, 0), m(a, d, 1), p.a, m(f, e, 0), m(f, e, 1), p.b); } ink(col, .3 * A, .8); }
         poly([a, d, e, f]); ink(col, (p.n > 8 ? .6 : .9) * A, run ? 1.3 : 1);
       }
-      if (c.ez > p.b && p.r1 > .4 && poly(hi)) { g.fillStyle = b.tree ? 'rgb(24,62,56)' : p.hot ? 'rgb(110,56,42)' : 'rgb(50,74,84)'; g.fill(); ink(col, A, 1.1); }
+      if (c.ez > p.b && p.r1 > .4 && poly(hi)) { g.fillStyle = b.troop ? 'rgb(' + b.troop.map(q => Math.min(255, q * 1.7 | 0)) + ')' : b.tree ? 'rgb(24,62,56)' : p.hot ? 'rgb(110,56,42)' : 'rgb(50,74,84)'; g.fill(); ink(col, A, 1.1); }
     }
   }
   hud(g, c, rt, polyC, ink) {
-    const { w, h, goal, found, banner } = this.state, nar = w < 720, p = P[goal], F = (s, b) => (b || 700) + ' ' + s + "px 'Chakra Petch', 'IBM Plex Sans KR', sans-serif";
+    const { w, h, goal, found, banner } = this.state, nar = w < 720, p = P[goal], qt = this.q, F = s => this.ft[1] + ' ' + s + 'px ' + this.ft[0] + ", 'Pretendard Variable', Pretendard, sans-serif";
     // 들고 있는 장비
-    if (!banner) {
+    if (!banner && !qt) {
       const mv = [Math.sin(this.walk) * .006, Math.abs(Math.cos(this.walk)) * .006], rl = this.rel > 0 ? Math.sin(Math.min(1, (1.3 - this.rel) / 1.3) * Math.PI) : 0, S = nar ? .62 : 1, kz = this.kick * .05;
       const G = (x, y, z) => [(x + .3) * S - (z - .7) * .13 * S + mv[0], y - .27 + (z - .7) * .11 - mv[1] - rl * .2 + this.kick * .006, z + .22 - kz];
       const box = (x0, x1, y0, y1, z0, z1, col, c2) => { for (const [f, v] of [[c2 ? '#6b3426' : '#22303a', [[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]]], [c2 ? '#a4523a' : '#465c66', [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]], [c2 ? '#4c241a' : '#151d23', [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]]]]) if (polyC(v.map(q => G(...q)))) { g.fillStyle = f; g.fill(); ink(col, .8, 1.1); } };
@@ -389,39 +450,53 @@ class Component extends DCLogic {
       box(-.026, .026, -.045, .03, .36, .62, CY);
     }
     // 조준점
-    if (!banner) { g.beginPath(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(w / 2 + a * 6, h / 2 + b * 6); g.lineTo(w / 2 + a * 14, h / 2 + b * 14); } ink('0,0,0', .6, 4); ink('255,255,255', 1, 2);
+    if (!banner && !qt) { g.beginPath(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(w / 2 + a * 6, h / 2 + b * 6); g.lineTo(w / 2 + a * 14, h / 2 + b * 14); } ink('0,0,0', .6, 4); ink('255,255,255', 1, 2);
       if (this.mark > 0) { g.beginPath(); for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { g.moveTo(w / 2 + a * 9, h / 2 + b * 9); g.lineTo(w / 2 + a * 18, h / 2 + b * 18); } ink(this.markK ? '255,96,60' : '255,255,255', 1, 3); }
-      const ax = this.state.touch ? w - 24 : w - 40, ay = this.state.touch ? (h < 520 ? 52 : h - 176) : h - 48; g.textBaseline = 'alphabetic'; g.textAlign = 'right'; g.lineWidth = 5; g.strokeStyle = 'rgba(5,8,10,.85)'; const big = this.rel > 0 ? '재장전 중' : '' + this.ammo; g.font = F(17); const cap = this.rel > 0 ? '' : ' / ' + MAG, cw0 = g.measureText(cap).width; g.strokeText(cap, ax, ay); g.fillStyle = '#d5e4e7'; g.fillText(cap, ax, ay); g.font = F(this.rel > 0 ? 18 : 38); g.strokeText(big, ax - cw0, ay); g.fillStyle = this.ammo < 7 && !this.rel ? '#ff8a6a' : '#fff'; g.fillText(big, ax - cw0, ay); }
+      const ax = this.state.touch ? w - 24 : w - 40, ay = this.state.touch ? (h < 520 ? 52 : h - 176) : h - 48; g.textBaseline = 'alphabetic'; g.textAlign = 'right'; const big = this.rel > 0 ? '재장전 중' : '' + this.ammo; g.font = F(17); const cap = this.rel > 0 ? '' : ' / ' + MAG, cw0 = g.measureText(cap).width; g.fillStyle = '#fff'; g.fillText(cap, ax, ay); g.font = F(this.rel > 0 ? 18 : 38); g.fillStyle = '#fff'; g.fillText(big, ax - cw0, ay); }
     // 미니맵
-    const sm = nar || h < 520, ms = sm ? 112 : 176, mx = sm ? 12 : 24, my = sm ? 14 : 24, k = ms / 30, px = this.pl.x / U, py = this.pl.y / U;
-    g.save(); g.beginPath(); g.rect(mx, my, ms, ms); g.fillStyle = 'rgba(7,12,16,.9)'; g.fill(); g.clip(); g.translate(mx + ms / 2, my + ms / 2); g.scale(k, k); g.translate(-px, -py);
+    const mr = this.mm(), ms = mr.s, mx = mr.x, my = mr.y, k = ms / (qt ? 49 : 30), px = this.pl.x / U, py = this.pl.y / U;
+    g.save(); g.beginPath(); g.rect(mx, my, ms, ms); g.fillStyle = 'rgba(7,12,16,.9)'; g.fill(); g.clip(); g.translate(mx + ms / 2, my + ms / 2); g.scale(k, k); g.translate(qt ? -24 : -px, qt ? -24 : -py);
     if (!this.pp) this.pp = { d: new Path2D(this.plan.d), w: new Path2D(this.plan.water), s: new Path2D(this.plan.solid) };
     g.fillStyle = '#0a2a35'; g.fill(this.pp.w); g.fillStyle = '#17485a'; g.fill(this.pp.d, 'evenodd'); g.strokeStyle = '#6fe3ec'; g.lineWidth = .3; g.stroke(this.pp.d); g.fillStyle = '#07131a'; g.fill(this.pp.s);
     g.beginPath(); rt.forEach((q, i) => i ? g.lineTo(q[0] / U, q[1] / U) : g.moveTo(q[0] / U, q[1] / U)); g.strokeStyle = '#ff8a5c'; g.lineWidth = .7; g.stroke();
+    for (const [x, y, e] of this.troops()) { g.fillStyle = e ? '#ff8a78' : '#c9fff8'; g.fillRect(x / U - .4, y / U - .4, .8, .8); }
     P.forEach((q, i) => { g.fillStyle = found.includes(i) ? '#8ff2e6' : i === goal ? '#ff6b42' : '#dce8ea'; g.fillRect(q.x - 1.4, q.y - 1.4, 2.8, 2.8); g.fillStyle = '#0a0d10'; g.font = F(2.4); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, q.x, q.y + .1); });
     for (const q of this.drones) if (q.hp > 0) { const d = this.dpos(q); g.beginPath(); g.arc(d[0] / U, d[1] / U, .55, 0, 7); g.fillStyle = '#ff4a34'; g.fill(); }
-    g.translate(px, py); g.rotate(this.pl.yaw + Math.PI / 2); g.beginPath(); g.moveTo(0, 0); g.lineTo(-6, -9); g.lineTo(6, -9); g.fillStyle = 'rgba(255,255,255,.16)'; g.fill(); g.beginPath(); g.moveTo(0, -1.9); g.lineTo(1.4, 1.5); g.lineTo(0, .7); g.lineTo(-1.4, 1.5); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.restore();
+    g.translate(px, py); g.rotate((qt ? this.hd : this.pl.yaw) + Math.PI / 2); if (qt) g.scale(1.5, 1.5); g.beginPath(); g.moveTo(0, 0); g.lineTo(-6, -9); g.lineTo(6, -9); g.fillStyle = 'rgba(255,255,255,.16)'; g.fill(); g.beginPath(); g.moveTo(0, -1.9); g.lineTo(1.4, 1.5); g.lineTo(0, .7); g.lineTo(-1.4, 1.5); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.restore();
     g.strokeStyle = '#5da9b3'; g.lineWidth = 1; g.strokeRect(mx + .5, my + .5, ms - 1, ms - 1);
     // 나침반
-    const cw = nar ? w - 156 : 360, cx = nar ? 144 + cw / 2 : w / 2, cy = nar ? 74 : h < 520 ? 82 : 92; g.save(); g.beginPath(); g.rect(cx - cw / 2, cy - 14, cw, 34); g.clip(); g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (!qt) { const cw = nar ? w - 156 : 360, cx = nar ? 144 + cw / 2 : w / 2, cy = nar ? 74 : h < 520 ? 82 : 92; g.save(); g.beginPath(); g.rect(cx - cw / 2, cy - 14, cw, 34); g.clip(); g.textAlign = 'center'; g.textBaseline = 'middle';
     const deg = ((this.pl.yaw * 180 / Math.PI + 90) % 360 + 360) % 360, nm = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
-    for (let a = 0; a < 360; a += 15) { const d = ((a - deg + 540) % 360) - 180, X = cx + d * (nar ? 2 : 2.4); if (Math.abs(X - cx) > cw / 2) continue; g.globalAlpha = 1 - Math.abs(X - cx) / (cw / 2) * .7; g.fillStyle = '#eef6f7'; g.shadowColor = '#05080a'; g.shadowBlur = 4; if (a % 45 === 0) { g.font = F(15, 600); g.fillText(nm[a / 45], X, cy + 10); } g.fillRect(X - .75, cy - 12, 1.5, a % 45 ? 6 : 10); } g.restore();
+    for (let a = 0; a < 360; a += 15) { const d = ((a - deg + 540) % 360) - 180, X = cx + d * (nar ? 2 : 2.4); if (Math.abs(X - cx) > cw / 2) continue; g.globalAlpha = 1 - Math.abs(X - cx) / (cw / 2) * .7; g.fillStyle = '#fff';  if (a % 45 === 0) { g.font = F(15, 600); g.fillText(nm[a / 45], X, cy + 10); } g.fillRect(X - .75, cy - 12, 1.5, a % 45 ? 6 : 10); } g.restore(); }
+    if (qt && !banner) { const bar = (x, y, z, v, col, W) => { const q = this.scr(c, x, y, z); if (q[2] < 2 || q[0] < -60 || q[0] > w + 60) return; g.fillStyle = 'rgba(4,8,10,.9)'; g.fillRect(q[0] - W / 2 - 2, q[1] - 5, W + 4, 10); g.fillStyle = col; g.fillRect(q[0] - W / 2, q[1] - 3, W * v, 6); }; for (const d of this.drones) if (d.hp > 0) { const p = this.dpos(d); bar(p[0], p[1], p[2] + 2.4, d.hp / HP, '#ff4a34', 44); } bar(this.pl.x, this.pl.y, this.ground(this.pl.x, this.pl.y) + 6.4, 1, '#8ff2e6', 64);
+      if (this.rcl > 0) { g.font = F(20); g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText('귀환 중', w / 2, h * .3); } }
     // 목표 표시
     const dist = this.len(rt); if (!banner) {
       const q = c.t(p.x * U, p.y * U, this.H[Math.floor(p.y) * N + Math.floor(p.x)] + 7); let X, Y; if (q[2] > 1) { X = c.cx + c.f * q[0] / q[2]; Y = c.cy - c.f * q[1] / q[2]; } else { X = q[0] > 0 ? w : 0; Y = h * .45; }
-      X = Math.max(48, Math.min(w - 48, X)); Y = Math.max(nar ? 190 : h < 520 ? 160 : 184, Math.min(h * .62, Y)); if (Math.abs(X - w / 2) < 40 && Math.abs(Y - h / 2) < 46) Y = h / 2 - 62;
-      g.save(); g.translate(X, Y); g.rotate(Math.PI / 4); g.fillStyle = '#ff6b42'; g.fillRect(-13, -13, 26, 26); g.restore(); g.fillStyle = '#160703'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = F(17); g.fillText(goal + 1, X, Y + 1); g.font = F(15); g.lineWidth = 4; g.strokeStyle = 'rgba(5,8,10,.85)'; g.strokeText(dist + 'm', X, Y + 32); g.fillStyle = '#fff'; g.fillText(dist + 'm', X, Y + 32);
+      X = Math.max(48, Math.min(w - 48, X)); Y = Math.max(nar ? 190 : h < 520 ? 160 : 184, Math.min(h * .62, Y)); if (!qt && Math.abs(X - w / 2) < 40 && Math.abs(Y - h / 2) < 46) Y = h / 2 - 62;
+      g.save(); g.translate(X, Y); g.rotate(Math.PI / 4); g.fillStyle = '#ff6b42'; g.fillRect(-13, -13, 26, 26); g.restore(); g.fillStyle = '#160703'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = F(17); g.fillText(goal + 1, X, Y + 1); g.font = F(15); g.fillStyle = '#fff'; g.fillText(dist + 'm', X, Y + 32);
     }
-    const lf = this.left(goal), note = (t, y) => { g.font = F(nar ? 16 : 18); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 5; g.strokeStyle = 'rgba(5,8,10,.85)'; g.strokeText(t, w / 2, y); g.fillStyle = '#ffd9cd'; g.fillText(t, w / 2, y); };
-    if (!banner && lf && !found.includes(goal) && dist < 45) note('남은 표적 ' + lf + '기', nar ? 146 : h < 520 ? 122 : 140);
-    if (this.prog > 0 && !banner) { const X = w / 2, Y = h * .7; g.beginPath(); g.arc(X, Y, 34, 0, 7); g.fillStyle = 'rgba(7,12,16,.85)'; g.fill(); g.strokeStyle = '#3f6d77'; g.lineWidth = 6; g.stroke(); g.beginPath(); g.arc(X, Y, 34, -Math.PI / 2, -Math.PI / 2 + this.prog * 6.2832); g.strokeStyle = '#8ff2e6'; g.stroke(); g.fillStyle = '#fff'; g.font = F(24); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(goal + 1, X, Y + 1); g.font = F(16); g.lineWidth = 4; g.strokeStyle = 'rgba(5,8,10,.85)'; g.strokeText('점령 중', X, Y + 56); g.fillText('점령 중', X, Y + 56); }
+    const lf = this.left(goal), note = (t, y) => { g.font = F(nar ? 16 : 18); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(t, w / 2, y); };
+    if (!banner && lf && !found.includes(goal) && dist < 45) note('남은 표적 ' + lf + '기', nar ? 146 : h < 520 ? h / 2 + 58 : 140);
+    if (this.prog > 0 && !banner) { const X = w / 2, Y = h * .7; g.beginPath(); g.arc(X, Y, 34, 0, 7); g.fillStyle = 'rgba(7,12,16,.85)'; g.fill(); g.strokeStyle = '#3f6d77'; g.lineWidth = 6; g.stroke(); g.beginPath(); g.arc(X, Y, 34, -Math.PI / 2, -Math.PI / 2 + this.prog * 6.2832); g.strokeStyle = '#8ff2e6'; g.stroke(); g.fillStyle = '#fff'; g.font = F(24); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(goal + 1, X, Y + 1); g.font = F(16); g.fillText('점령 중', X, Y + 56); }
+  }
+  strike() {
+    let b = null, bd = 26; for (const q of this.drones) { if (q.hp < 1) continue; const p = this.dpos(q), d = Math.hypot(p[0] - this.pl.x, p[1] - this.pl.y); if (d < bd) { bd = d; b = q; } } this.cool = .3; if (!b) return;
+    const p = this.dpos(b), a = this.hd = Math.atan2(p[1] - this.pl.y, p[0] - this.pl.x); b.hp--; b.hit = .12; this.fx.push({ k: 'beam', a: [this.pl.x + Math.cos(a) * 3, this.pl.y + Math.sin(a) * 3, this.ground(this.pl.x, this.pl.y) + 2.3], p, t: 0, life: .14 }, { k: b.hp < 1 ? 'boom' : 'spark', p, t: 0, life: b.hp < 1 ? .6 : .28, hot: 1 });
+  }
+  tap(e) {
+    const r = this.cv.getBoundingClientRect(), c = this.cam(), X = ((e.clientX - r.left) * this.state.w / r.width - c.cx) / c.f, Y = (c.cy - (e.clientY - r.top) * this.state.h / r.height) / c.f, a = Math.cos(c.yaw), b = Math.sin(c.yaw), o = Math.cos(c.p), s = Math.sin(c.p), d = [a * o - b * X + a * s * Y, b * o + a * X + b * s * Y, -s + o * Y], t = (this.ground(this.pl.x, this.pl.y) - c.ez) / d[2];
+    const x = c.ex + d[0] * t, y = c.ey + d[1] * t; if (t > 0 && this.walkable(x, y)) { this.tp = this.descend(this.pl.x, this.pl.y, this.flow(x / U, y / U)).slice(1); this.tp[this.tp.length ? this.tp.length - 1 : 0] = [x, y]; } this.go();
   }
   step(dt) {
     this.time += dt; this.cool -= dt; this.mark -= dt; this.kick = Math.max(0, this.kick - dt * 9); for (const q of this.drones) q.hit -= dt; this.fx = this.fx.filter(f => (f.t += dt) < f.life);
-    if (this.rel > 0) { this.rel -= dt; if (this.rel <= 0) { this.rel = 0; this.ammo = MAG; } } if ((this.trig || this.keys.Space) && this.cool <= 0) this.shoot();
+    if (this.rel > 0) { this.rel -= dt; if (this.rel <= 0) { this.rel = 0; this.ammo = MAG; } } if ((this.trig || this.keys.Space || this.keys.KeyQ) && this.cool <= 0) this.q ? this.strike() : this.shoot();
     const k = this.keys, pl = this.pl; pl.yaw += ((k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0)) * 1.9 * dt; pl.pitch = Math.max(-.6, Math.min(.75, pl.pitch + ((k.ArrowUp ? 1 : 0) - (k.ArrowDown ? 1 : 0)) * 1.2 * dt));
     let a = (k.KeyW ? 1 : 0) - (k.KeyS ? 1 : 0) - this.joy[1], b = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0) + this.joy[0]; const m = Math.hypot(a, b); if (m > 1) { a /= m; b /= m; }
-    const v = 15 * dt, dx = (Math.cos(pl.yaw) * a - Math.sin(pl.yaw) * b) * v, dy = (Math.sin(pl.yaw) * a + Math.cos(pl.yaw) * b) * v, r = .9, ok = (x, y) => this.walkable(x - r, y - r) && this.walkable(x + r, y - r) && this.walkable(x - r, y + r) && this.walkable(x + r, y + r);
+    let yw = pl.yaw, mm = m; if (this.q) { yw = QY; a += (k.ArrowUp ? 1 : 0) - (k.ArrowDown ? 1 : 0); b += (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0); mm = Math.hypot(a, b); if (mm > .05) this.tp = null; else if (this.tp) { while (this.tp.length && Math.hypot(this.tp[0][0] - pl.x, this.tp[0][1] - pl.y) < 1) this.tp.shift(); if (this.tp.length) { const u = Math.atan2(this.tp[0][1] - pl.y, this.tp[0][0] - pl.x) - QY; a = Math.cos(u); b = Math.sin(u); mm = 1; } else this.tp = null; }
+      this.dash -= dt; this.dcd -= dt; this.trail = this.trail.map(q => [q[0], q[1], q[2] - dt * 4]).filter(q => q[2] > 0); if (this.dash > 0) { if (mm < .05) { a = Math.cos(this.hd - QY); b = Math.sin(this.hd - QY); mm = 1; } this.trail.push([pl.x, pl.y, .7]); }
+      if (mm > .05) { this.hd = Math.atan2(Math.sin(yw) * a + Math.cos(yw) * b, Math.cos(yw) * a - Math.sin(yw) * b); if (this.dash <= 0) this.rcl = 0; } if (this.rcl > 0 && (this.rcl -= dt) <= 0) { pl.x = 24 * U; pl.y = 43 * U; this.tp = null; } }
+    const v = (this.q ? this.dash > 0 ? 58 : 17 : 15) * dt, dx = (Math.cos(yw) * a - Math.sin(yw) * b) * v, dy = (Math.sin(yw) * a + Math.cos(yw) * b) * v, r = .9, ok = (x, y) => this.walkable(x - r, y - r) && this.walkable(x + r, y - r) && this.walkable(x - r, y + r) && this.walkable(x + r, y + r);
     if (ok(pl.x + dx, pl.y)) pl.x += dx; if (ok(pl.x, pl.y + dy)) pl.y += dy; if (m > .05) this.walk += dt * 8 * Math.min(1, m);
     const s = this.state, p = P[s.goal], near = !s.found.includes(s.goal) && Math.hypot(p.x * U - pl.x, p.y * U - pl.y) < 7;
     this.prog = near && !this.left(s.goal) ? this.prog + dt / 2 : Math.max(0, this.prog - dt); if (this.prog >= 1) { this.prog = 0; this.keys = {}; this.joy = [0, 0]; this.unlock(); this.setState({ found: [...s.found, s.goal], banner: true }); return false; }
@@ -434,37 +509,45 @@ class Component extends DCLogic {
   pick(k) { this.prog = 0; this.field(k); }
   renderVals() {
     const s = this.state, isMap = s.view === 'map', nar = s.w < 720, c = this.cam(), rd = Math.round, done = s.found.length === P.length;
-    const sz = rd(Math.min(s.w * (nar ? .94 : .6), s.h * (nar ? .6 : .84))), pl = { ...this.plan, s: sz, x: rd(nar ? (s.w - sz) / 2 : s.w * (s.h < 520 ? .67 : .6) - sz / 2), y: rd(nar ? 92 : (s.h - sz) / 2 + 12), route: '', mx: this.pl.x / U, my: this.pl.y / U }, rt = isMap ? this.route() : [];
+    const sz = rd(Math.min(s.w * (nar ? .94 : .6), s.h * (nar ? .6 : .84))), pl = { ...this.plan, s: sz, x: rd(nar ? (s.w - sz) / 2 : s.w * (s.h < 520 ? .67 : .6) - sz / 2), y: rd(nar ? 88 : (s.h - sz) / 2 - 8), route: '', mx: this.pl.x / U, my: this.pl.y / U }, rt = isMap ? this.route() : [];
     if (isMap) pl.route = rt.map((p, k) => (k ? 'L' : 'M') + (p[0] / U).toFixed(2) + ' ' + (p[1] / U).toFixed(2)).join('');
     const pins = isMap ? P.map((p, k) => {
       const q = s.flat ? [pl.x + p.x / N * sz, pl.y + p.y / N * sz] : this.scr(c, p.sx * U, p.sy * U, p.top), on = k === s.goal, ok = s.found.includes(k);
-      return { name: p.name, on, x: rd(Math.max(38, Math.min(s.w - 38, q[0]))), y: rd(q[1]), ty: s.flat ? '-50%' : '-100%', stem: s.flat ? '0px' : '16px', line: on ? '#ff6b42' : '#8ff2e6', bg: on ? '#ff6b42' : ok ? '#8ff2e6' : 'rgba(8,16,21,.92)', ink: on ? '#160703' : ok ? '#06201d' : '#ffffff', pick: () => { this.pick(k); this.setState({ goal: k, banner: false }); } };
+      return { name: p.name, on, x: rd(Math.max(38, Math.min(s.w - 38, q[0]))), y: rd(q[1]), ty: s.flat ? '-50%' : '-100%', stem: s.flat ? '0px' : '16px', line: on ? '#ff6b42' : this.aos !== 'none' && !ok ? '#ff4a34' : '#8ff2e6', bg: on ? '#ff6b42' : ok ? '#8ff2e6' : 'rgba(8,16,21,.92)', ink: on ? '#160703' : ok ? '#06201d' : '#ffffff', pick: () => { this.pick(k); this.setState({ goal: k, banner: false, ask: false }); } };
     }) : [];
+    const fl = s.found.length;
+    if (s.banner && this.ok !== s.found.join() + s.goal) { this.ok = s.found.join() + s.goal; this.od = P.map((p, k) => s.found.includes(k) ? 0 : this.len(this.descend(this.pl.x, this.pl.y, this.flow(p.x, p.y)))); }
+    pl.us = pl.them = ''; if (isMap && s.flat) for (const L of this.lanes) { const f = this.front(L); for (const [a, b, k] of [[0, f, 'us'], [f, L.len, 'them']]) for (let d = a; d < b + 2; d += 2) { const q = this.along(L, Math.min(d, b)); pl[k] += (d === a ? 'M' : 'L') + (q[0] / U).toFixed(2) + ' ' + (q[1] / U).toFixed(2); } } if (this.lanes.length) pl.route = '';
     const look = e => { const r = this.stick.getBoundingClientRect(), R = r.width / 2 || 1; let x = (e.clientX - r.left) / R - 1, y = (e.clientY - r.top) / R - 1; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } this.joy = [x, y]; this.knob.style.transform = 'translate(' + x * 40 + 'px,' + y * 40 + 'px)'; this.go(); };
     return {
+      ff: this.ft[0] + ", 'Pretendard Variable', Pretendard, sans-serif", fw: this.ft[1], mm: this.mm(), fp: !this.q, skills: this.q && !s.banner, lead: this.aos === 'none' ? '거점을 고르고 출격하세요. 표적을 모두 부수고 원 안에 서면 점령돼요.' : '세 갈래 길을 밀고 올라가 다섯 거점을 모두 점령하세요.',
+      keysText: this.q ? '이동 바닥 클릭 또는 W A S D, 지도 M' : '화면 클릭으로 조준 시작. 이동 W A S D, 발사 클릭 또는 스페이스, 재장전 R, 지도 M',
+      doDash: () => { if (this.dcd <= 0) { this.dash = .22; this.dcd = 2; this.go(); } }, doRecall: () => { this.tp = null; this.rcl = 1.2; this.go(); },
+      restartText: s.ask ? '정말 다시 시작' : '다시 시작', again: done ? { line: '#ff6b42', bg: '#ff6b42', ink: '#160703', w: 700 } : { line: '#6f99a3', bg: 'transparent', ink: '#eef6f7', w: 400 },
+      restart: () => { if (!s.ask && fl && !done) return this.setState({ ask: true }); Object.assign(this.pl, { x: 24 * U, y: 43 * U, yaw: QY, pitch: .04 }); this.drones.forEach(q => { q.hp = HP; }); Object.assign(this, { keys: {}, joy: [0, 0], prog: 0, ammo: MAG, rel: 0, fx: [], down: {}, tp: null, trig: 0, ok: '' }); this.unlock(); this.field(0); this.setState({ view: 'map', found: [], goal: 0, banner: false, ask: false }); },
+      bannerTitle: done ? '모든 거점 점령' : P[s.goal].name + ' 점령', choosing: !done, opts: s.banner ? P.map((p, k) => ({ n: k + 1, place: p.spot, dist: this.od[k] + 'm', k })).filter(o => !s.found.includes(o.k)).sort((a, b) => parseInt(a.dist) - parseInt(b.dist)).map((o, i, l) => ({ ...o, col: l.length % 2 && i === l.length - 1 ? 'span 2' : 'auto', go: () => { this.pick(o.k); this.setState({ goal: o.k, banner: false, ask: false }); setTimeout(() => { if (this.cv) this.cv.focus({ preventScroll: true }); this.go(); }, 30); } })) : [],
       stageRef: this.stageRef, canvasRef: this.canvasRef, stickRef: this.stickRef, knobRef: this.knobRef, isMap, isRun: !isMap, flat: s.flat, solidOn: !s.flat, plan: pl, pins, goal: P[s.goal], distText: isMap ? this.len(rt) + 'm' : '',
       foundText: s.found.length + ' / ' + P.length, foundLabel: '다섯 거점 중 ' + s.found.length + '곳 점령', banner: s.banner, touch: s.touch && !s.banner, keysOn: !s.touch && !s.banner, linked: !!P[s.goal].link, unlinked: !P[s.goal].link,
       reload: () => this.reload(), fireDown: e => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} this.trig = 1; this.fd = [e.clientX, e.clientY]; this.go(); }, fireMove: e => { if (this.trig && this.fd) { this.look(e.clientX - this.fd[0], e.clientY - this.fd[1], .006); this.fd = [e.clientX, e.clientY]; } }, fireUp: () => { this.trig = 0; this.fd = null; },
       solidBg: s.flat ? 'transparent' : '#8ff2e6', solidInk: s.flat ? '#dce8ea' : '#06201d', flatBg: s.flat ? '#8ff2e6' : 'transparent', flatInk: s.flat ? '#06201d' : '#dce8ea', setSolid: () => this.setState({ flat: false }), setFlat: () => this.setState({ flat: true }),
-      pts: P.map((p, k) => { const ok = s.found.includes(k), on = k === s.goal && !ok; return { n: k + 1, line: ok ? '#8ff2e6' : on ? '#ff6b42' : '#a9bcc1', bg: ok ? '#8ff2e6' : on ? '#ff6b42' : 'rgba(7,12,16,.85)', ink: ok ? '#06201d' : on ? '#160703' : '#eef6f7' }; }),
+      pts: P.map((p, k) => { const ok = s.found.includes(k), on = k === s.goal && !ok; return { n: k + 1, line: ok ? '#8ff2e6' : on ? '#ff6b42' : this.aos !== 'none' ? '#ff4a34' : '#a9bcc1', bg: ok ? '#8ff2e6' : on ? '#ff6b42' : 'rgba(7,12,16,.85)', ink: ok ? '#06201d' : on ? '#160703' : '#eef6f7' }; }),
       deploy: () => { const r = this.route(), q = r[Math.min(4, r.length - 1)]; this.pl.yaw = r.length > 2 ? Math.atan2(q[1] - this.pl.y, q[0] - this.pl.x) : this.face(s.goal, true); this.pl.pitch = .04; this.setState({ view: 'run', banner: s.found.includes(s.goal) && r.length < 3 }); setTimeout(() => { if (this.cv) this.cv.focus({ preventScroll: true }); this.go(); }, 30); },
-      toMap: () => { this.unlock(); this.keys = {}; this.joy = [0, 0]; this.prog = 0; this.setState({ view: 'map', banner: false }); },
-      bannerText: done ? '다섯 거점을 모두 점령했어요.' : P[s.goal].desc + '을(를) 확보했어요.'.replace('을(를)', /등대|사원|수로교|천문대/.test(P[s.goal].desc) ? (/사원/.test(P[s.goal].desc) ? '을' : '를') : '를'), nextText: done ? '지도로 돌아가기' : '다음 거점으로',
-      nextGoal: () => { if (done) return this.setState({ view: 'map', banner: false }); let b = -1, bd = 1e9; P.forEach((p, k) => { const d = Math.hypot(p.x * U - this.pl.x, p.y * U - this.pl.y); if (!s.found.includes(k) && d < bd) { bd = d; b = k; } }); this.pick(b); this.setState({ goal: b, banner: false }); setTimeout(() => { if (this.cv) this.cv.focus({ preventScroll: true }); this.go(); }, 30); },
+      toMap: () => { this.unlock(); this.keys = {}; this.joy = [0, 0]; this.prog = 0; this.setState({ view: 'map', banner: false, ask: false }); },
+      bannerText: done ? '다섯 곳을 모두 차지했어요.' : '다음은 어디로 갈까요?',
       dragStart: e => {
-        const el = this.cv, mouse = e.pointerType === 'mouse' && !isMap && !s.banner; if (mouse && document.pointerLockElement === el) { this.trig = 1; return this.go(); }
+        if (!isMap && this.q) { if (!s.banner) this.tap(e); return; } const el = this.cv, mouse = e.pointerType === 'mouse' && !isMap && !s.banner; if (mouse && document.pointerLockElement === el) { this.trig = 1; return this.go(); }
         this.dg = { x: e.clientX, y: e.clientY, id: e.pointerId, r: s.rot === null ? (nar ? .16 : .5) : s.rot }; if (!isMap) this.go(); if (mouse && this.nolock) this.trig = 1;
         if (mouse && !this.nolock && el.requestPointerLock) { try { const q = el.requestPointerLock(); if (q && q.catch) q.catch(() => { this.nolock = 1; }); } catch (x) { this.nolock = 1; } } else try { el.setPointerCapture(e.pointerId); } catch (x) {}
       },
       dragMove: e => { if (!isMap && document.pointerLockElement === this.cv) { this.dg = null; return this.look(e.movementX, e.movementY, .0022); } const d = this.dg; if (!d || d.id !== e.pointerId) return; if (isMap) { if (!s.flat) this.setState({ rot: d.r - (e.clientX - d.x) * .005 }); } else { this.look(e.clientX - d.x, e.clientY - d.y, nar ? .0065 : .004); d.x = e.clientX; d.y = e.clientY; } },
       dragEnd: e => { if (e.pointerType === 'mouse') this.trig = 0; if (this.dg && this.dg.id === e.pointerId) this.dg = null; },
-      keyDown: e => { if (isMap || s.banner || !/^(Key[WASDRM]|Arrow|Space)/.test(e.code)) return; e.preventDefault(); if (e.code === 'KeyR') return this.reload(); if (e.code === 'KeyM') { this.unlock(); this.keys = {}; this.prog = 0; return this.setState({ view: 'map' }); } this.keys[e.code] = 1; this.go(); }, keyUp: e => { delete this.keys[e.code]; }, keyClear: () => { this.keys = {}; this.trig = 0; },
+      keyDown: e => { if (isMap || s.banner || !/^(Key[WASDRMQEB]|Arrow|Space)/.test(e.code)) return; e.preventDefault(); if (this.q && e.code === 'KeyE') { if (this.dcd <= 0) { this.dash = .22; this.dcd = 2; this.go(); } return; } if (this.q && e.code === 'KeyB') { this.tp = null; this.rcl = 1.2; return this.go(); } if (e.code === 'KeyR') return this.q ? 0 : this.reload(); if (e.code === 'KeyM') { this.unlock(); this.keys = {}; this.prog = 0; return this.setState({ view: 'map' }); } this.keys[e.code] = 1; this.go(); }, keyUp: e => { delete this.keys[e.code]; }, keyClear: () => { this.keys = {}; this.trig = 0; },
       stickDown: e => { e.currentTarget.setPointerCapture(e.pointerId); this.js = 1; look(e); }, stickMove: e => { if (this.js) look(e); }, stickUp: () => { this.js = 0; this.joy = [0, 0]; if (this.knob) this.knob.style.transform = ''; }
     };
   }
 }
 
-const app = new Component({ start: 'map' }), frag = document.getElementById('view').content.cloneNode(true), update = [...frag.childNodes].map(bind).filter(Boolean);
+const app = new Component({ start: 'map', aos: 'map' }), frag = document.getElementById('view').content.cloneNode(true), update = [...frag.childNodes].map(bind).filter(Boolean);
 app.render = () => { const v = app.renderVals(); update.forEach(u => u(v)); };
 app.render(); document.body.append(frag); app.ready = true; app.componentDidMount();
 </script>
